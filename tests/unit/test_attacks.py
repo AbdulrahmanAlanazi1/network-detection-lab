@@ -1,6 +1,7 @@
 """Each attack must do what its label claims and reach only lab addresses."""
 
 import random
+from pathlib import Path
 
 import pytest
 
@@ -99,3 +100,58 @@ def test_quiet_sql_injection_hides_the_plain_words(monkeypatch):
     )
     attacks.sql_injection(Targets(), random.Random(1), attacks.QUIET)
     assert sent and not any("UNION SELECT" in path for path in sent)
+
+
+@pytest.fixture
+def live_shop(tmp_path):
+    """Start the real target app on localhost so an injection can be checked end to end."""
+    import importlib.util
+    import threading
+
+    spec = importlib.util.spec_from_file_location(
+        "targetapp", Path(__file__).resolve().parents[2] / "lab" / "target" / "app.py"
+    )
+    app = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(app)
+
+    database = str(tmp_path / "shop.db")
+    app.create_database(database)
+    server = app.make_server("127.0.0.1", 0, database)
+    port = server.server_address[1]
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        yield port
+    finally:
+        server.shutdown()
+        thread.join()
+
+
+@pytest.mark.parametrize("version", attacks.VERSIONS)
+def test_sql_injection_really_reads_data(monkeypatch, live_shop, version):
+    """Both versions must read the fake passwords from the real shop, not just send traffic.
+
+    The attack is driven unchanged; only the transport is pointed at the live
+    server. This fails if a payload is double-encoded or otherwise defused, which
+    an earlier quiet version was.
+    """
+    from http.client import HTTPConnection
+
+    bodies = []
+    monkeypatch.setattr(wire, "sleep", lambda *a: None)
+
+    def to_localhost(address, name, path, method="GET", body=None):
+        connection = HTTPConnection("127.0.0.1", live_shop, timeout=5)
+        connection.request(method, path)
+        response = connection.getresponse()
+        text = response.read().decode(errors="replace")
+        connection.close()
+        bodies.append(text)
+        return response.status, len(text)
+
+    monkeypatch.setattr(wire, "http_request", to_localhost)
+    attacks.sql_injection(Targets(), random.Random(1), version)
+
+    leaked = "".join(bodies)
+    assert "lab-alice-pass" in leaked, f"{version} injection read no account passwords"
+    assert "CREATE TABLE" in leaked, f"{version} injection read no table definitions"
