@@ -58,7 +58,10 @@ class Stack:
         command = [
             "docker", "run", "--rm", "--label", f"lab-client={self.project}",
             "--network", f"{self.project}_lab",
-            "--ip", f"{self.net}.{host_number}", "--env", f"LAB_DNS={self.net}.53",
+            "--ip", f"{self.net}.{host_number}",
+            "--env", f"LAB_DNS={self.net}.53",
+            "--env", f"LAB_TARGET={self.net}.10",
+            "--env", f"LAB_COLLECTOR={self.net}.20",
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             CLIENT_IMAGE, *args,
         ]  # fmt: skip
