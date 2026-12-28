@@ -1,0 +1,15 @@
+# One weak, fake account for the password-guessing exercise. Lab only.
+# The listen address is added on the command line by compose.yaml.
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+PermitRootLogin no
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PubkeyAuthentication no
+UsePAM no
+AllowUsers student
+
+# A successful login proves the password was guessed and can do nothing else.
+ForceCommand /bin/echo "login ok"
+PermitTTY no
+DisableForwarding yes
