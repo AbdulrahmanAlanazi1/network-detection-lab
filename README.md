@@ -19,7 +19,7 @@ You need Linux, Docker with Compose, `make` and Python 3.12 or newer with the
 `venv` module.
 
 ```
-make demo    # one short session with a port scan, watched live
+make demo    # one short session with a port scan, watched live by both sensors
 make test    # every test
 make clean   # remove everything the lab created
 ```
