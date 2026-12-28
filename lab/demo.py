@@ -21,6 +21,17 @@ def count_zeek_records(folder):
     return counts
 
 
+def zeek_alerts(folder):
+    """Return the messages of the alerts raised by our Zeek scripts."""
+    log = folder / "notice.log"
+    if not log.exists():
+        return []
+    lines = log.read_text().splitlines()
+    names = next(line for line in lines if line.startswith("#fields")).split("\t")[1:]
+    rows = [dict(zip(names, line.split("\t"))) for line in lines if not line.startswith("#")]
+    return [f"{row['note']}  {row['msg']}" for row in rows if row["note"].startswith("Lab")]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, default=random.randrange(10**6))
@@ -58,7 +69,9 @@ def main():
 
     print("\nSuricata alerts:")
     print((OUTPUT / "fast.log").read_text() or "  none\n")
-    print("Zeek records (its alert scripts come in a later stage):")
+    print("Zeek alerts:")
+    print("\n".join(zeek_alerts(OUTPUT / "zeek")) or "  none")
+    print("\nZeek records:")
     for name, count in count_zeek_records(OUTPUT / "zeek").items():
         print(f"  {name}: {count}")
     print(f"\nPacket capture and logs: {OUTPUT.relative_to(ROOT)}")

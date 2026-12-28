@@ -94,17 +94,20 @@ services:
     security_opt: []  # it starts as root, then changes to its own user
     cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
     volumes: ["./rules/suricata:/rules:ro"]
-    command: ["--af-packet=eth0", "-S", "/rules/*.rules"]
+    # Not "-S /rules/*.rules": the image's start script would expand that into a
+    # list of files, and Suricata would read the second one as a packet filter.
+    command: ["--af-packet=eth0", "--set", "rule-files.0=/rules/*.rules"]
 
   zeek:
     <<: *server
     profiles: [live]
     image: zeek/zeek:9.0.2@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366
     cap_add: [NET_ADMIN, NET_RAW]
+    volumes: ["./rules/zeek:/rules:ro"]
     working_dir: /logs
     # -C: packets between containers have unfinished checksums. Without it,
     # Zeek drops them and writes no http.log.
-    command: ["zeek", "-C", "-i", "eth0"]
+    command: ["zeek", "-C", "-i", "eth0", "/rules"]
 
 networks:
   lab:
