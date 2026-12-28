@@ -123,8 +123,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(500, "<h1>Database error</h1>")
             return
         items = "".join(
-            f"<li>{html.escape(str(name))}: {html.escape(str(price))}</li>"
-            for name, price in rows
+            f"<li>{html.escape(str(name))}: {html.escape(str(price))}</li>" for name, price in rows
         )
         self.reply(200, f"<h1>Results</h1><ul>{items}</ul>")
 
