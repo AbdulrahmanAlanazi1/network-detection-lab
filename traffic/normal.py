@@ -1,24 +1,111 @@
-"""Normal users of the lab shop."""
+"""Normal users of the lab. Some of them look suspicious on purpose.
 
-import http.client
-import time
-from urllib.parse import quote
+If normal traffic were obviously different from the attacks, the false alarm
+count would mean nothing. Each activity below resembles one of the attacks, so
+a detector has to tell behaviour apart, not just spot the unusual.
+
+Activities use the same traffic/wire.py actions as the attacks, so the packets
+look the same whoever sends them. Each returns a dict of extra facts for the
+record.
+"""
+
+import string
+
+from traffic import wire
 
 PAGES = ["/", "/login", "/files/welcome.txt", "/files/opening-hours.txt", "/files/returns.txt"]
-SEARCHES = ["mug", "coffee", "desk lamp", "notebook"]
+PRODUCT_SEARCHES = ["mug", "coffee", "desk lamp", "notebook", "roast"]
+# Real product names contain these words, so an honest search can look like an attack.
+LOOKALIKE_SEARCHES = ["union jack mug", "select roast", "union", "select coffee"]
 
 
-def browse(address, rng, name="shop.lab"):
-    """Open a few pages with short, human-like pauses. Return the page count."""
-    count = rng.randint(5, 9)
+def browse(targets, rng):
+    """An ordinary visitor: a few pages, short pauses."""
+    count = rng.randint(6, 12)
     for _ in range(count):
-        page = rng.choice([*PAGES, "/search?q=" + quote(rng.choice(SEARCHES))])
-        connection = http.client.HTTPConnection(address, timeout=5)
-        connection.request("GET", page, headers={"Host": name})
-        connection.getresponse().read()
-        connection.close()
-        time.sleep(rng.uniform(0.3, 1.5))
-    return count
+        if rng.random() < 0.4:
+            path = "/search?q=" + rng.choice(PRODUCT_SEARCHES).replace(" ", "+")
+        else:
+            path = rng.choice(PAGES)
+        wire.http_request(targets.web_ip, targets.web_name, path)
+        wire.sleep(rng.uniform(0.5, 3.0))
+    return {"requests": count}
 
 
-ACTIVITIES = {"browse": browse}
+def health_check(targets, rng):
+    """A monitor that hits /health on a fixed interval, exactly like a beacon."""
+    beats = rng.randint(8, 12)
+    interval = rng.choice([15.0, 20.0, 30.0])
+    for _ in range(beats):
+        wire.http_request(targets.web_ip, targets.web_name, "/health")
+        wire.sleep(interval)
+    return {"beats": beats, "interval_seconds": interval}
+
+
+def mistyped_login(targets, rng):
+    """A real user who gets their password wrong a few times, then right."""
+    tries = rng.randint(3, 6)
+    for _ in range(tries):
+        wire.http_request(
+            targets.web_ip, targets.web_name, "/login", "POST", "username=alice&password=wrong"
+        )
+        wire.sleep(rng.uniform(2.0, 6.0))
+    wire.http_request(
+        targets.web_ip, targets.web_name, "/login", "POST", "username=alice&password=lab-alice-pass"
+    )
+    return {"wrong_attempts": tries}
+
+
+def odd_search(targets, rng):
+    """Searches that contain the words 'union' and 'select', but are honest."""
+    count = rng.randint(3, 6)
+    for _ in range(count):
+        text = rng.choice(LOOKALIKE_SEARCHES).replace(" ", "+")
+        wire.http_request(targets.web_ip, targets.web_name, f"/search?q={text}")
+        wire.sleep(rng.uniform(1.0, 4.0))
+    return {"searches": count}
+
+
+def cdn_names(targets, rng):
+    """Long random-looking DNS names, like those a content network uses."""
+    count = rng.randint(5, 10)
+    alphabet = string.ascii_lowercase + string.digits
+    for _ in range(count):
+        label = "".join(rng.choice(alphabet) for _ in range(rng.randint(20, 32)))
+        wire.dns_query(targets.dns_ip, f"{label}.cdn.shop.lab")
+        wire.sleep(rng.uniform(1.0, 5.0))
+    return {"queries": count}
+
+
+def polite_crawler(targets, rng):
+    """A well-behaved crawler that follows links and hits a few missing pages."""
+    paths = ["/", "/search?q=mug", "/files/welcome.txt", "/files/sitemap.xml", "/favicon.ico"]
+    rng.shuffle(paths)
+    missing = 0
+    for path in paths:
+        status, _ = wire.http_request(targets.web_ip, targets.web_name, path)
+        missing += status == 404
+        wire.sleep(rng.uniform(3.0, 8.0))
+    return {"paths": len(paths), "missing": missing}
+
+
+def admin_sweep(targets, rng):
+    """An administrator who opens a few services in a row, like a tiny scan."""
+    checked = 0
+    for port in [22, 80]:
+        wire.port_is_open(targets.web_ip, port)
+        checked += 1
+        wire.sleep(rng.uniform(1.0, 4.0))
+    wire.http_request(targets.web_ip, targets.web_name, "/")
+    return {"ports_checked": checked}
+
+
+ACTIVITIES = {
+    "browse": browse,
+    "health-check": health_check,
+    "mistyped-login": mistyped_login,
+    "odd-search": odd_search,
+    "cdn-names": cdn_names,
+    "polite-crawler": polite_crawler,
+    "admin-sweep": admin_sweep,
+}
