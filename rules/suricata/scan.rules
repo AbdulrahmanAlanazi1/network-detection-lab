@@ -1,5 +1,5 @@
 # Port scan, T1046 Network Service Discovery (ATT&CK v20.2).
 # One computer sends at least 50 connection requests to another within 10
 # seconds. Alerts once per 10 seconds for each pair of computers.
-# The threshold is a first guess. It is tuned later, on development sessions.
+# docs/detections/fast-port-scan.md explains the threshold.
 alert tcp any any -> any any (msg:"Possible port scan"; flow:to_server; flags:S,12; threshold:type both, track by_both, count 50, seconds 10; classtype:attempted-recon; metadata:mitre_technique_id T1046; sid:1000001; rev:1;)
