@@ -76,6 +76,12 @@ def run_session(plan, output_dir, git_commit="unknown", build=True):
         deadline = session_start + plan.duration
         for thread in threads:
             thread.join(timeout=max(0, deadline - time.time()) + GRACE)
+        # Keep recording until the session clock runs out, even when the last
+        # episode has already finished. Stopping as soon as the final thread
+        # returns would drop that episode's last packets before the capture can
+        # flush them, and would leave no normal tail after the attacks for the
+        # trailing features to work on.
+        time.sleep(max(0, deadline - time.time()))
         stack.stop()
         stack.copy("capture", "/session.pcap", output_dir)
     finally:
