@@ -1,9 +1,13 @@
-.PHONY: help demo test test-unit lint clean
+.PHONY: help demo sessions verify tune samples images test test-unit test-rules test-lab lint clean
 
 help:
 	@echo "make demo       run one short session with live Suricata and Zeek"
 	@echo "make test       run every test (needs Docker)"
 	@echo "make test-unit  run only the tests that do not need Docker"
+	@echo "make test-rules run only the tests of the detection rules"
+	@echo "make test-lab   run only the tests of the lab and its captures"
+	@echo "make tune       show how the rules behave on the development sessions"
+	@echo "make samples    cut the rule tests' small captures from those sessions"
 	@echo "make lint       check code style"
 	@echo "make sessions   create the development sessions (long: 15 min each)"
 	@echo "make verify     check every labelled episode is really in its pcap"
@@ -18,16 +22,31 @@ sessions: .venv
 verify: .venv
 	.venv/bin/python -m lab.verify
 
+tune: .venv
+	.venv/bin/python -m detect.tune --write
+
+samples: .venv
+	.venv/bin/python -m tests.cut_samples
+
+images:
+	docker compose --profile build-only build --quiet
+
 .venv: requirements-dev.txt
 	python3 -m venv .venv
 	.venv/bin/pip install --quiet --requirement requirements-dev.txt
 	touch .venv
 
-test: .venv
+test: .venv images
 	.venv/bin/pytest
 
 test-unit: .venv
 	.venv/bin/pytest -m "not docker"
+
+test-rules: .venv
+	.venv/bin/pytest tests/rules
+
+test-lab: .venv images
+	.venv/bin/pytest tests/safety tests/sensors
 
 lint: .venv
 	.venv/bin/ruff check .
