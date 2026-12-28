@@ -21,13 +21,6 @@ from lab.stack import ROOT, Stack
 DATA = ROOT / "data"
 GRACE = 25  # seconds to let a late episode finish after the session clock ends
 
-# Which server each activity talks to: .10 web/ssh, .20 collector, .53 dns.
-LAST_OCTET = {"web-beacon": 20, "dns-exfil": 53, "cdn-names": 53}
-
-
-def destination_ip(name, net):
-    return f"{net}.{LAST_OCTET.get(name, 10)}"
-
 
 @dataclass
 class EpisodeRun:
@@ -107,8 +100,8 @@ def _write_outputs(session, session_start, git_commit):
                         "technique": episode.technique,
                         "version": episode.version,
                         "source": f"{session.plan.net}.{episode.source_host}",
-                        "destination": destination_ip(episode.name, session.plan.net),
-                        "dest_ports": _dest_ports(run.output),
+                        "destination": f"{session.plan.net}.{episode.dest_host}",
+                        "dest_ports": episode.dest_ports,
                         "start": round(run.start - session_start, 2),
                         "end": round(run.end - session_start, 2),
                         "start_epoch": round(run.start, 3),
@@ -132,15 +125,6 @@ def _write_outputs(session, session_start, git_commit):
         "attack_count": sum(r.episode.kind == "attack" for r in session.runs),
     }
     (output_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
-
-
-def _dest_ports(output):
-    """Pull the destination ports an episode reported, if any."""
-    try:
-        start = output.index("{")
-        return json.loads(output[start:].replace("'", '"')).get("dest_ports", [])
-    except (ValueError, json.JSONDecodeError):
-        return []
 
 
 def _sha256(path):

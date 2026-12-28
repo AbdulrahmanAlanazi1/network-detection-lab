@@ -25,6 +25,19 @@ RUNTIME = {
 }
 NORMAL_RUNTIME = 240  # a safe upper estimate for any normal activity
 
+# Ports to look for when checking an episode is really in the pcap. An empty
+# list means "any port": a port scan touches hundreds, so it is matched on the
+# host pair alone.
+PORTS = {
+    "port-scan": [],
+    "ssh-guess": [22],
+    "sql-injection": [80],
+    "page-discovery": [80],
+    "web-beacon": [80],
+    "dns-exfil": [53],
+    "cdn-names": [53],
+}
+
 # Client addresses are drawn from this range, at random, so the address never
 # says whether a client is normal or an attacker.
 HOST_RANGE = range(100, 250)
@@ -42,6 +55,8 @@ class Episode:
     start_offset: float
     estimated_seconds: int
     seed: int
+    dest_host: int
+    dest_ports: list
 
     def command(self):
         """The client command that runs this episode."""
@@ -70,6 +85,7 @@ def _place(rng, episodes_wanted, duration):
         latest = max(1, duration - runtime - TAIL)
         start = round(rng.uniform(1, latest), 1)
         episode_seed = rng.randrange(1, 10**6)
+        dest_host = {"web-beacon": 20, "dns-exfil": 53, "cdn-names": 53}.get(name, 10)
         placed.append(
             Episode(
                 f"ep{index + 1:02d}",
@@ -81,6 +97,8 @@ def _place(rng, episodes_wanted, duration):
                 start,
                 runtime,
                 episode_seed,
+                dest_host,
+                PORTS.get(name, [80]),
             )
         )
     return sorted(placed, key=lambda e: e.start_offset)
