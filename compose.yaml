@@ -86,6 +86,26 @@ services:
     cap_add: [NET_RAW]
     command: ["tcpdump", "-i", "eth0", "-n", "-U", "-Z", "root", "-w", "/session.pcap"]
 
+  # The two sensors below watch live traffic. They run only with "--profile live".
+  suricata:
+    <<: *server
+    profiles: [live]
+    image: jasonish/suricata:8.0.9@sha256:d9c4e269b2b461f7dad9a4a69ca5d94e41abaa05524e48e2aac3f837b1a169e4
+    security_opt: []  # it starts as root, then changes to its own user
+    cap_add: [NET_ADMIN, NET_RAW, SYS_NICE]
+    volumes: ["./rules/suricata:/rules:ro"]
+    command: ["--af-packet=eth0", "-S", "/rules/*.rules"]
+
+  zeek:
+    <<: *server
+    profiles: [live]
+    image: zeek/zeek:9.0.2@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366
+    cap_add: [NET_ADMIN, NET_RAW]
+    working_dir: /logs
+    # -C: packets between containers have unfinished checksums. Without it,
+    # Zeek drops them and writes no http.log.
+    command: ["zeek", "-C", "-i", "eth0"]
+
 networks:
   lab:
     internal: true  # no route to the internet
