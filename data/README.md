@@ -27,10 +27,15 @@ seeds and hashes (`samples/dev-sessions.md`) and one small worked example
 
 ## A note on session length
 
-The committed default is 15 minutes (900 seconds), which is what `make sessions`
-uses on a normal machine. The sessions first generated for this project, and the
-hashes in `samples/dev-sessions.md`, used a shorter 480-second length, because
-the project's cloud machine caps a single command at 10 minutes and a 15-minute
-session cannot finish inside that. A session's length only changes how much
-traffic it holds, not how it is built, so the same seeds give the same plan at
-either length. Regenerating at 15 minutes will produce different pcap hashes.
+Each session is 15 minutes (900 seconds). The last attack is scheduled to end
+well before then, so the capture holds a stretch of ordinary traffic after the
+attacks, which the trailing features in later stages need.
+
+The hashes in `samples/dev-sessions.md` are from these 15-minute sessions. A
+single 15-minute session runs longer than one foreground command is allowed on
+the project's cloud machine, so the development set is generated there as a
+background job. `make sessions` produces 15-minute sessions on any machine.
+
+The pcaps are not byte-for-byte reproducible. The plan from a seed is fixed, but
+the real timing of packets varies a little from run to run, so `make reproduce`
+gives sessions that match in structure, not identical files or hashes.
