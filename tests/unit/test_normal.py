@@ -21,6 +21,9 @@ def no_network(monkeypatch):
         wire, "http_request", lambda address, *a, **k: seen.append(address) or (200, 10)
     )
     monkeypatch.setattr(wire, "dns_query", lambda server, *a, **k: seen.append(server) or True)
+    monkeypatch.setattr(
+        wire, "ssh_login_fails", lambda address, *a, **k: seen.append(address) or False
+    )
     return seen
 
 
@@ -47,3 +50,19 @@ def test_odd_search_uses_the_sql_words(monkeypatch):
     monkeypatch.setattr(wire, "http_request", lambda a, n, p, **k: paths.append(p) or (200, 1))
     normal.odd_search(Targets(), random.Random(1))
     assert any("union" in p or "select" in p for p in paths)
+
+
+def test_ssh_user_gets_in_at_the_end(monkeypatch):
+    for seed in range(20):
+        passwords = []
+        monkeypatch.setattr(wire, "ssh_login_fails", lambda a, u, p, s=passwords: s.append(p))
+        normal.ssh_login(Targets(), random.Random(seed))
+        assert passwords[-1] == "sunshine1"
+        assert "sunshine1" not in passwords[:-1]
+
+
+def test_every_attacked_service_also_has_normal_users(no_network):
+    """If only attackers used a server, any contact with it would give them away."""
+    for name in normal.ACTIVITIES:
+        normal.ACTIVITIES[name](Targets(), random.Random(1))
+    assert set(no_network) == LAB_ADDRESSES

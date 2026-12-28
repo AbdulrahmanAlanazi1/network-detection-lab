@@ -26,7 +26,7 @@ RUNTIME = {
     "web-beacon": (260, 400),  # quiet: 8 beats x up to 45 s with jitter
     "dns-exfil": (30, 180),  # quiet: 6 queries x up to 25 s
 }
-NORMAL_RUNTIME = 300  # a safe upper estimate for any normal activity
+NORMAL_RUNTIME = 380  # the longest: a health check, 12 beats x 30 s, or telemetry, 8 x 45 s
 
 # Ports to look for when checking an episode is really in the pcap. An empty
 # list means "any port": a port scan touches hundreds, so it is matched on the
@@ -39,7 +39,11 @@ PORTS = {
     "web-beacon": [80],
     "dns-exfil": [53],
     "cdn-names": [53],
+    "ssh-login": [22],
 }
+
+# The last part of the server's address. Anything not listed goes to the shop, 10.
+DEST_HOST = {"web-beacon": 20, "app-telemetry": 20, "dns-exfil": 53, "cdn-names": 53}
 
 # Client addresses are drawn from this range, at random, so the address never
 # says whether a client is normal or an attacker.
@@ -88,7 +92,7 @@ def _place(rng, episodes_wanted, duration):
         latest = max(1, duration - runtime - TAIL)
         start = round(rng.uniform(1, latest), 1)
         episode_seed = rng.randrange(1, 10**6)
-        dest_host = {"web-beacon": 20, "dns-exfil": 53, "cdn-names": 53}.get(name, 10)
+        dest_host = DEST_HOST.get(name, 10)
         placed.append(
             Episode(
                 f"ep{index + 1:02d}",

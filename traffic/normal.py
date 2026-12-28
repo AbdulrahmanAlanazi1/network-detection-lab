@@ -17,6 +17,8 @@ PAGES = ["/", "/login", "/files/welcome.txt", "/files/opening-hours.txt", "/file
 PRODUCT_SEARCHES = ["mug", "coffee", "desk lamp", "notebook", "roast"]
 # Real product names contain these words, so an honest search can look like an attack.
 LOOKALIKE_SEARCHES = ["union jack mug", "select roast", "union", "select coffee"]
+# Services an administrator might check. None of them runs in the lab.
+ADMIN_PORTS = [21, 443, 3306, 5432, 8080]
 
 
 def browse(targets, rng):
@@ -90,14 +92,41 @@ def polite_crawler(targets, rng):
 
 
 def admin_sweep(targets, rng):
-    """An administrator who opens a few services in a row, like a tiny scan."""
-    checked = 0
-    for port in [22, 80]:
+    """An administrator who opens a few services in a row, like a tiny scan.
+
+    Some of the services are not running, so some connections are refused.
+    """
+    ports = [22, 80, *rng.sample(ADMIN_PORTS, rng.randint(2, 4))]
+    rng.shuffle(ports)
+    for port in ports:
         wire.port_is_open(targets.web_ip, port)
-        checked += 1
         wire.sleep(rng.uniform(1.0, 4.0))
     wire.http_request(targets.web_ip, targets.web_name, "/")
-    return {"ports_checked": checked}
+    return {"ports_checked": len(ports)}
+
+
+def ssh_login(targets, rng):
+    """A real SSH user who sometimes mistypes the password before getting in."""
+    mistakes = rng.randint(0, 4)
+    for number in range(mistakes):
+        wire.ssh_login_fails(targets.web_ip, "student", f"sunshin{number}")
+        wire.sleep(rng.uniform(2.0, 8.0))
+    wire.ssh_login_fails(targets.web_ip, "student", "sunshine1")
+    return {"mistakes": mistakes}
+
+
+def app_telemetry(targets, rng):
+    """A program that reports to its maker's server while someone uses it.
+
+    It posts to the same server as the beacons, but at irregular times.
+    """
+    count = rng.randint(5, 8)
+    for number in range(count):
+        wire.http_request(
+            targets.collector_ip, targets.collector_name, "/usage", "POST", f"event={number}"
+        )
+        wire.sleep(rng.uniform(3.0, 45.0))
+    return {"reports": count}
 
 
 ACTIVITIES = {
@@ -108,4 +137,6 @@ ACTIVITIES = {
     "cdn-names": cdn_names,
     "polite-crawler": polite_crawler,
     "admin-sweep": admin_sweep,
+    "ssh-login": ssh_login,
+    "app-telemetry": app_telemetry,
 }
