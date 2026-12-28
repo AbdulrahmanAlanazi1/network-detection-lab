@@ -1,0 +1,4 @@
+# SSH password guessing, T1110.001 Password Guessing (ATT&CK v20.2).
+# One computer starts at least 10 SSH sessions with another within 60 seconds.
+# The logins are encrypted, so the rule counts sessions, not wrong passwords.
+alert ssh any any -> any any (msg:"Possible SSH password guessing"; flow:established,to_server; ssh.proto; content:"2.0"; threshold:type both, track by_both, count 10, seconds 60; classtype:attempted-user; metadata:mitre_technique_id T1110.001; sid:1000002; rev:1;)
