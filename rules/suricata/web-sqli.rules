@@ -1,0 +1,26 @@
+# SQL injection, T1190 Exploit Public-Facing Application (ATT&CK v20.2).
+#
+# TODO(me): write this rule. When it is ready, delete this TODO block. The tests
+# in tests/rules/ then expect the rule to work.
+#
+# What it must do
+#   - alert when a web request carries SQL that reads another table
+#   - stay silent when a shopper searches for "union jack mug" or "select roast"
+#   - use sid 1000003
+#
+# Hints
+#   1. Start from the shape of the other rules in this folder:
+#        alert http any any -> any any (msg:"..."; flow:...; ...; sid:1000003; rev:1;)
+#   2. A request travels to_server. The sticky buffer http.uri holds its address.
+#      Browsers write a space as %20 or "+". Look up the url_decode transform.
+#   3. One word is not enough: honest searches contain "union" and "select" too.
+#      What has to come before those words to break out of the search text? And
+#      what do the two words look like when they are used together as SQL?
+#   4. SQL ignores upper and lower case. See "nocase", or the /i flag of pcre.
+#   5. For the quiet attack: SQL also accepts a comment, /**/, where a space
+#      could go. Can one pattern allow either?
+#
+# Documentation (Suricata 8.0.9)
+#   https://docs.suricata.io/en/suricata-8.0.9/rules/http-keywords.html
+#   https://docs.suricata.io/en/suricata-8.0.9/rules/transforms.html
+#   https://docs.suricata.io/en/suricata-8.0.9/rules/payload-keywords.html
