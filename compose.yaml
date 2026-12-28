@@ -1,0 +1,82 @@
+# The lab network. Start it with "make demo", not by hand.
+#
+# "segment" owns the network connection. Every server and sensor joins its
+# network namespace, so one capture point sees all client traffic while each
+# server keeps its own IP address.
+
+name: ${LAB_PROJECT:-detection-lab}
+
+x-server: &server
+  network_mode: service:segment
+  depends_on:
+    segment:
+      condition: service_healthy
+  security_opt: [no-new-privileges:true]
+  init: true
+
+services:
+  segment:
+    build: {context: ., dockerfile: lab/Dockerfile, target: base}
+    image: detection-lab/base
+    init: true
+    cap_drop: [ALL]
+    cap_add: [NET_ADMIN]  # only to add the two extra addresses
+    command:
+      - sh
+      - -c
+      - |
+        ip address add ${LAB_NET:-10.77.0}.20/24 dev eth0 &&
+        ip address add ${LAB_NET:-10.77.0}.53/24 dev eth0 &&
+        exec sleep infinity
+    healthcheck:
+      test: ["CMD-SHELL", "ip -4 address show eth0 | grep -q '\\.53/24'"]
+      interval: 1s
+      retries: 20
+    networks:
+      lab:
+        ipv4_address: ${LAB_NET:-10.77.0}.10
+
+  target:
+    <<: *server
+    build: {context: ., dockerfile: lab/Dockerfile, target: target}
+    image: detection-lab/target
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    command: ["python3", "/app.py", "--address", "${LAB_NET:-10.77.0}.10"]
+
+  ssh:
+    <<: *server
+    build: {context: ., dockerfile: lab/Dockerfile, target: ssh}
+    image: detection-lab/ssh
+    command: ["/usr/sbin/sshd", "-D", "-e", "-o", "ListenAddress=${LAB_NET:-10.77.0}.10"]
+
+  dns:
+    <<: *server
+    build: {context: ., dockerfile: lab/Dockerfile, target: dns}
+    image: detection-lab/dns
+    command:
+      - dnsmasq
+      - --conf-file=/etc/dnsmasq.conf
+      - --listen-address=${LAB_NET:-10.77.0}.53
+      - --host-record=shop.lab,${LAB_NET:-10.77.0}.10
+      - --host-record=updates.lab,${LAB_NET:-10.77.0}.20
+      # Everything under syncbox.lab is passed to the collector.
+      - --server=/syncbox.lab/${LAB_NET:-10.77.0}.20
+
+  collector:
+    <<: *server
+    build: {context: ., dockerfile: lab/Dockerfile, target: collector}
+    image: detection-lab/collector
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    command: ["python3", "/collector.py", "--address", "${LAB_NET:-10.77.0}.20"]
+
+networks:
+  lab:
+    internal: true  # no route to the internet
+    driver_opts:
+      # Without this, containers could still reach services on the host.
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+    ipam:
+      config:
+        - subnet: ${LAB_NET:-10.77.0}.0/24
