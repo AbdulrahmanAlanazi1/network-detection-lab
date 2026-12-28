@@ -21,3 +21,10 @@ COPY lab/dns/dnsmasq.conf /etc/dnsmasq.conf
 
 FROM base AS collector
 COPY lab/collector/collector.py /collector.py
+
+# Normal users and attackers share this one image. If they had different images,
+# a model could learn "which machine" instead of "which behaviour".
+FROM base AS client
+COPY traffic /lab/traffic
+WORKDIR /lab
+ENTRYPOINT ["python3", "-m", "traffic.client"]
