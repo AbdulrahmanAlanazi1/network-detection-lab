@@ -1,0 +1,5 @@
+# Hidden page discovery, T1595.003 Wordlist Scanning (ATT&CK v20.2).
+# A web server answers "404 not found" to one computer at least 15 times within
+# 60 seconds. The rule reads the server's answers, so in the alert the source
+# is the web server and the destination is the computer that is guessing.
+alert http any any -> any any (msg:"Possible hidden page discovery"; flow:established,to_client; http.stat_code; content:"404"; threshold:type both, track by_both, count 15, seconds 60; classtype:web-application-attack; metadata:mitre_technique_id T1595.003; sid:1000004; rev:1;)
