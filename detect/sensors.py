@@ -35,6 +35,13 @@ zeek -C -r /capture.pcap /rules/zeek LogAscii::use_json=T >&2
 cat notice.log 2>/dev/null || true
 """
 
+# Joins every log into one stream and marks each record with its log's name.
+ZEEK_LOGS = r"""
+mkdir /tmp/out && cd /tmp/out
+zeek -C -r /capture.pcap LogAscii::use_json=T >&2
+for log in *.log; do sed "s/^{/{\"log\":\"${log%.log}\",/" "$log"; done
+"""
+
 
 def _run(name, script, pcap):
     """Run a script in a sensor image and return the JSON lines it prints."""
@@ -78,6 +85,11 @@ def zeek_alerts(pcap):
         for notice in _run("zeek", ZEEK, pcap)
         if notice["note"].startswith("Lab")
     ]
+
+
+def zeek_records(pcap):
+    """Return every record from Zeek's ordinary logs, without our scripts."""
+    return _run("zeek", ZEEK_LOGS, pcap)
 
 
 def all_alerts(pcap):
