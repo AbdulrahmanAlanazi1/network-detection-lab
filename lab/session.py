@@ -53,7 +53,7 @@ def _run_episode(stack, run, session_start, started_at):
     started_at["clock"] = started_at.get("clock") or run.start
 
 
-def run_session(plan, output_dir, git_commit="unknown"):
+def run_session(plan, output_dir, git_commit="unknown", build=True):
     """Run the whole plan and write the pcap, labels and manifest. Return the Session."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -62,7 +62,8 @@ def run_session(plan, output_dir, git_commit="unknown"):
     stack = Stack(project=f"session-{plan.session_id}", net=plan.net)
     session = Session(plan, output_dir, [EpisodeRun(e) for e in plan.episodes])
     try:
-        stack.build()
+        if build:
+            stack.build()
         stack.start()
         session_start = time.time()
         shared = {}
