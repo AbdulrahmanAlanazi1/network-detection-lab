@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# Session output: pcaps, logs and labels are too large or too private for git
+out/
