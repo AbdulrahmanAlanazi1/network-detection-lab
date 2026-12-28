@@ -3,8 +3,8 @@
 For each episode in labels.jsonl, it looks in the pcap for packets from the
 episode's address to its target on the right ports, during the time the episode
 ran. It also re-checks the pcap's hash against the manifest. It prints counts
-per attack type and exits non-zero if any attack episode is missing or a hash
-does not match.
+per attack type and exits non-zero if any attack episode is missing, was cut
+short before it finished, or a hash does not match.
 
 tcpdump reads the pcap inside the lab's base image, so nothing extra is needed
 on the host.
@@ -73,9 +73,16 @@ def verify_session(session_dir):
         tally["episodes"] += 1
         tally["present"] += found > 0
         tally["packets"] += found
+        where = f"{session_dir.name}/{label['episode_id']}"
         if label["kind"] == "attack" and found == 0:
+            problems.append(f"{where}: {label['attack_type']} not in pcap")
+        # A non-zero exit means the client was stopped before it finished, usually
+        # because the episode started too late and the session ended under it. Its
+        # packets may be present but the attack is incomplete, so the answer key
+        # cannot be trusted for it.
+        if label["kind"] == "attack" and label.get("exit_code") not in (0, None):
             problems.append(
-                f"{session_dir.name}/{label['episode_id']}: {label['attack_type']} not in pcap"
+                f"{where}: {label['attack_type']} cut short (exit {label['exit_code']})"
             )
     return not problems, problems, counts
 

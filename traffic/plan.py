@@ -13,17 +13,20 @@ from dataclasses import asdict, dataclass, field
 from traffic.attacks import ATTACKS, VERSIONS
 from traffic.normal import ACTIVITIES
 
-# Roughly how long each activity takes, loud and quiet, used only to fit
-# episodes inside the session. The real timing comes from the activity itself.
+# Worst-case seconds each attack can take, loud and quiet, used only to decide
+# how late in the session it may start so it still finishes. These are upper
+# bounds from the longest gaps in traffic/attacks.py, not the typical time; the
+# real timing comes from the activity itself. An estimate that is too low lets
+# an episode start too late and be cut off when the session ends.
 RUNTIME = {
-    "port-scan": (30, 480),
-    "ssh-guess": (40, 330),
-    "sql-injection": (10, 160),
-    "page-discovery": (20, 300),
-    "web-beacon": (250, 260),
-    "dns-exfil": (10, 160),
+    "port-scan": (60, 700),  # quiet: 15 ports x up to 45 s between them
+    "ssh-guess": (60, 400),  # quiet: 6 guesses x up to 60 s, plus handshakes
+    "sql-injection": (15, 180),  # quiet: 4 payloads x up to 40 s
+    "page-discovery": (30, 320),  # quiet: 6 paths x up to 45 s
+    "web-beacon": (260, 400),  # quiet: 8 beats x up to 45 s with jitter
+    "dns-exfil": (30, 180),  # quiet: 6 queries x up to 25 s
 }
-NORMAL_RUNTIME = 240  # a safe upper estimate for any normal activity
+NORMAL_RUNTIME = 300  # a safe upper estimate for any normal activity
 
 # Ports to look for when checking an episode is really in the pcap. An empty
 # list means "any port": a port scan touches hundreds, so it is matched on the
