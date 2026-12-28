@@ -17,7 +17,7 @@ demo:
 	python3 -m lab.demo
 
 sessions: .venv
-	.venv/bin/python -m lab.make_sessions --stage dev --count 12 --duration 900 --jobs 2
+	.venv/bin/python -m lab.make_sessions --stage dev --count 20 --duration 900 --jobs 4
 
 verify: .venv
 	.venv/bin/python -m lab.verify

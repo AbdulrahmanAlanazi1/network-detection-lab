@@ -4,13 +4,13 @@
   "kind": "attack",
   "duration": 900,
   "net": "10.77.5",
-  "git_commit": "1b794698493c21c57d363a6024cefd6946e134f4",
+  "git_commit": "7612c2d74474a07a4df72e3183a8bf122bebcc33",
   "image_digests": {
     "suricata": "jasonish/suricata:8.0.9@sha256:d9c4e269b2b461f7dad9a4a69ca5d94e41abaa05524e48e2aac3f837b1a169e4",
     "zeek": "zeek/zeek:9.0.2@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366"
   },
-  "pcap_sha256": "e004a8d39bf9823b209ff62613976e96b33b9fe754e02f03de7fbfbccaf82001",
-  "pcap_bytes": 108507,
+  "pcap_sha256": "6061635e60e9014a27f604563376901377d05f8a6058f989075ffbcfe14529a4",
+  "pcap_bytes": 293391,
   "episode_count": 12,
   "attack_count": 3
 }

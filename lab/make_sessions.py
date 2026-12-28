@@ -4,7 +4,7 @@ Each session gets its own seed, its own subnet and its own Compose project, so
 sessions can run side by side. The runner is resumable: a session whose
 manifest already exists is skipped, so you can stop and start again.
 
-    python3 -m lab.make_sessions --stage dev --count 12 --duration 900 --jobs 2
+    python3 -m lab.make_sessions --stage dev --count 20 --duration 900 --jobs 4
 
 Development and test sessions are built the same way but with different seeds
 and folders. Test sessions are only created in Stage 5.
@@ -75,7 +75,7 @@ def make_sessions(stage, count, duration, jobs, out_root):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--stage", choices=sorted(BASE_SEED), default="dev")
-    parser.add_argument("--count", type=int, default=12)
+    parser.add_argument("--count", type=int, default=20)
     parser.add_argument("--duration", type=int, default=900, help="session length in seconds")
     parser.add_argument("--jobs", type=int, default=1, help="sessions to run at once")
     parser.add_argument("--out", default=None)

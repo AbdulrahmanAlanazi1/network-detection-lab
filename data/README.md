@@ -22,8 +22,14 @@ The pcaps are large and are regenerated from the seeds, so git holds only the
 seeds and hashes (`samples/dev-sessions.md`) and one small worked example
 (`samples/example-session/`). Create the full development set with:
 
-    make sessions        # 12 sessions, 15 minutes each, into data/dev/
+    make sessions        # 20 sessions, 15 minutes each, into data/dev/
     make verify          # confirm every labelled episode is in its pcap
+
+## Why there are 20 development sessions
+
+The plan was about 12. In the first 12, no session happened to contain slow SSH
+password guessing, so nothing could be learned about it. 20 is enough for every
+attack to appear at least twice in both its loud and its quiet version.
 
 ## A note on session length
 
