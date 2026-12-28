@@ -76,7 +76,8 @@ class Stack:
     def remove(self):
         """Remove every container and the network, even after a crash."""
         find = ["docker", "ps", "-aq", "--filter", f"label=lab-client={self.project}"]
-        clients = subprocess.run(find, capture_output=True, text=True, check=True).stdout.split()
+        found = subprocess.run(find, capture_output=True, text=True, check=False)
+        clients = found.stdout.split()
         if clients:
             subprocess.run(["docker", "rm", "-f", *clients], capture_output=True, check=False)
         self.compose("down", "--timeout", "1", "--volumes", "--remove-orphans", check=False)
