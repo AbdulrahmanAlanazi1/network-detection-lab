@@ -5,3 +5,7 @@ __pycache__/
 
 # Session output: pcaps, logs and labels are too large or too private for git
 out/
+
+# Generated sessions: regenerate from the seeds. Small samples are committed.
+data/dev/
+data/test/
