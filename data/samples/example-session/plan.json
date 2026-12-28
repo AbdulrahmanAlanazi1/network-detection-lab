@@ -3,7 +3,7 @@
   "seed": 1004,
   "kind": "attack",
   "net": "10.77.5",
-  "duration": 480,
+  "duration": 900,
   "episodes": [
     {
       "id": "ep08",
@@ -12,8 +12,8 @@
       "technique": "T1046",
       "version": "quiet",
       "source_host": 163,
-      "start_offset": 1.0,
-      "estimated_seconds": 480,
+      "start_offset": 26.1,
+      "estimated_seconds": 700,
       "seed": 486298,
       "dest_host": 10,
       "dest_ports": []
@@ -25,8 +25,8 @@
       "technique": null,
       "version": null,
       "source_host": 107,
-      "start_offset": 12.6,
-      "estimated_seconds": 240,
+      "start_offset": 33.7,
+      "estimated_seconds": 300,
       "seed": 836233,
       "dest_host": 10,
       "dest_ports": [
@@ -40,8 +40,8 @@
       "technique": null,
       "version": null,
       "source_host": 130,
-      "start_offset": 38.3,
-      "estimated_seconds": 240,
+      "start_offset": 105.7,
+      "estimated_seconds": 300,
       "seed": 511686,
       "dest_host": 10,
       "dest_ports": [
@@ -55,8 +55,8 @@
       "technique": "T1048.003",
       "version": "loud",
       "source_host": 104,
-      "start_offset": 66.9,
-      "estimated_seconds": 10,
+      "start_offset": 128.4,
+      "estimated_seconds": 30,
       "seed": 963236,
       "dest_host": 53,
       "dest_ports": [
@@ -70,8 +70,8 @@
       "technique": null,
       "version": null,
       "source_host": 112,
-      "start_offset": 88.6,
-      "estimated_seconds": 240,
+      "start_offset": 247.0,
+      "estimated_seconds": 300,
       "seed": 246539,
       "dest_host": 10,
       "dest_ports": [
@@ -85,8 +85,8 @@
       "technique": null,
       "version": null,
       "source_host": 175,
-      "start_offset": 94.0,
-      "estimated_seconds": 240,
+      "start_offset": 262.4,
+      "estimated_seconds": 300,
       "seed": 180501,
       "dest_host": 10,
       "dest_ports": [
@@ -100,24 +100,9 @@
       "technique": null,
       "version": null,
       "source_host": 241,
-      "start_offset": 95.0,
-      "estimated_seconds": 240,
+      "start_offset": 265.0,
+      "estimated_seconds": 300,
       "seed": 772262,
-      "dest_host": 10,
-      "dest_ports": [
-        80
-      ]
-    },
-    {
-      "id": "ep11",
-      "kind": "normal",
-      "name": "admin-sweep",
-      "technique": null,
-      "version": null,
-      "source_host": 173,
-      "start_offset": 111.3,
-      "estimated_seconds": 240,
-      "seed": 636421,
       "dest_host": 10,
       "dest_ports": [
         80
@@ -130,9 +115,24 @@
       "technique": "T1595.003",
       "version": "loud",
       "source_host": 213,
-      "start_offset": 137.3,
-      "estimated_seconds": 20,
+      "start_offset": 270.7,
+      "estimated_seconds": 30,
       "seed": 327285,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep11",
+      "kind": "normal",
+      "name": "admin-sweep",
+      "technique": null,
+      "version": null,
+      "source_host": 173,
+      "start_offset": 310.9,
+      "estimated_seconds": 300,
+      "seed": 636421,
       "dest_host": 10,
       "dest_ports": [
         80
@@ -145,8 +145,8 @@
       "technique": null,
       "version": null,
       "source_host": 199,
-      "start_offset": 153.0,
-      "estimated_seconds": 240,
+      "start_offset": 428.0,
+      "estimated_seconds": 300,
       "seed": 374732,
       "dest_host": 10,
       "dest_ports": [
@@ -160,8 +160,8 @@
       "technique": null,
       "version": null,
       "source_host": 222,
-      "start_offset": 160.6,
-      "estimated_seconds": 240,
+      "start_offset": 449.3,
+      "estimated_seconds": 300,
       "seed": 413267,
       "dest_host": 10,
       "dest_ports": [
@@ -175,8 +175,8 @@
       "technique": null,
       "version": null,
       "source_host": 209,
-      "start_offset": 162.0,
-      "estimated_seconds": 240,
+      "start_offset": 453.1,
+      "estimated_seconds": 300,
       "seed": 514923,
       "dest_host": 10,
       "dest_ports": [
