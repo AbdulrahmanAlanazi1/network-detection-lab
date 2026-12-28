@@ -1,5 +1,6 @@
 """Starts, uses and removes one copy of the lab, using Docker Compose."""
 
+import json
 import os
 import subprocess
 import time
@@ -36,7 +37,7 @@ class Stack:
         )
         if check and result.returncode:
             raise RuntimeError(f"{' '.join(command)} failed:\n{result.stderr}")
-        return result.stdout + result.stderr
+        return result.stdout
 
     def build(self):
         self.compose("build")
@@ -79,3 +80,9 @@ class Stack:
         if clients:
             subprocess.run(["docker", "rm", "-f", *clients], capture_output=True, check=False)
         self.compose("down", "--timeout", "1", "--volumes", "--remove-orphans", check=False)
+
+
+def sensor_image(name):
+    """Return the exact pinned image that compose.yaml uses for a sensor."""
+    config = json.loads(Stack().compose("config", "--format", "json"))
+    return config["services"][name]["image"]
