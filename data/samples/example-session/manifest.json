@@ -1,0 +1,16 @@
+{
+  "session_id": "dev-04",
+  "seed": 1004,
+  "kind": "attack",
+  "duration": 480,
+  "net": "10.77.5",
+  "git_commit": "d3ade0fb090ea40ea460b12b83a2fea50b7fef29",
+  "image_digests": {
+    "suricata": "jasonish/suricata:8.0.9@sha256:d9c4e269b2b461f7dad9a4a69ca5d94e41abaa05524e48e2aac3f837b1a169e4",
+    "zeek": "zeek/zeek:9.0.2@sha256:3e411089767bdcb3c5e6c07c1326d8bbad95a7a5515c7fc345ca48373ca66366"
+  },
+  "pcap_sha256": "0c36303fdaa4943a3a685d5964d494dc62b7a82e0f371e3042c01e2a2bd2312d",
+  "pcap_bytes": 108251,
+  "episode_count": 12,
+  "attack_count": 3
+}

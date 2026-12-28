@@ -1,0 +1,187 @@
+{
+  "session_id": "dev-04",
+  "seed": 1004,
+  "kind": "attack",
+  "net": "10.77.5",
+  "duration": 480,
+  "episodes": [
+    {
+      "id": "ep08",
+      "kind": "attack",
+      "name": "port-scan",
+      "technique": "T1046",
+      "version": "quiet",
+      "source_host": 163,
+      "start_offset": 1.0,
+      "estimated_seconds": 480,
+      "seed": 486298,
+      "dest_host": 10,
+      "dest_ports": []
+    },
+    {
+      "id": "ep01",
+      "kind": "normal",
+      "name": "odd-search",
+      "technique": null,
+      "version": null,
+      "source_host": 107,
+      "start_offset": 12.6,
+      "estimated_seconds": 240,
+      "seed": 836233,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep02",
+      "kind": "normal",
+      "name": "mistyped-login",
+      "technique": null,
+      "version": null,
+      "source_host": 130,
+      "start_offset": 38.3,
+      "estimated_seconds": 240,
+      "seed": 511686,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep09",
+      "kind": "attack",
+      "name": "dns-exfil",
+      "technique": "T1048.003",
+      "version": "loud",
+      "source_host": 104,
+      "start_offset": 66.9,
+      "estimated_seconds": 10,
+      "seed": 963236,
+      "dest_host": 53,
+      "dest_ports": [
+        53
+      ]
+    },
+    {
+      "id": "ep05",
+      "kind": "normal",
+      "name": "odd-search",
+      "technique": null,
+      "version": null,
+      "source_host": 112,
+      "start_offset": 88.6,
+      "estimated_seconds": 240,
+      "seed": 246539,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep06",
+      "kind": "normal",
+      "name": "browse",
+      "technique": null,
+      "version": null,
+      "source_host": 175,
+      "start_offset": 94.0,
+      "estimated_seconds": 240,
+      "seed": 180501,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep07",
+      "kind": "normal",
+      "name": "odd-search",
+      "technique": null,
+      "version": null,
+      "source_host": 241,
+      "start_offset": 95.0,
+      "estimated_seconds": 240,
+      "seed": 772262,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep11",
+      "kind": "normal",
+      "name": "admin-sweep",
+      "technique": null,
+      "version": null,
+      "source_host": 173,
+      "start_offset": 111.3,
+      "estimated_seconds": 240,
+      "seed": 636421,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep12",
+      "kind": "attack",
+      "name": "page-discovery",
+      "technique": "T1595.003",
+      "version": "loud",
+      "source_host": 213,
+      "start_offset": 137.3,
+      "estimated_seconds": 20,
+      "seed": 327285,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep10",
+      "kind": "normal",
+      "name": "mistyped-login",
+      "technique": null,
+      "version": null,
+      "source_host": 199,
+      "start_offset": 153.0,
+      "estimated_seconds": 240,
+      "seed": 374732,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep04",
+      "kind": "normal",
+      "name": "odd-search",
+      "technique": null,
+      "version": null,
+      "source_host": 222,
+      "start_offset": 160.6,
+      "estimated_seconds": 240,
+      "seed": 413267,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep03",
+      "kind": "normal",
+      "name": "mistyped-login",
+      "technique": null,
+      "version": null,
+      "source_host": 209,
+      "start_offset": 162.0,
+      "estimated_seconds": 240,
+      "seed": 514923,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    }
+  ]
+}
