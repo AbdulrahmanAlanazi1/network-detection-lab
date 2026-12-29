@@ -117,3 +117,28 @@ all 72 attacks in this check: none was caught when its type was left out.
 **What could help.** The Isolation Forest, which trains only on normal
 traffic, caught every port scan at the equal budget. The rules needed no
 training examples either, but a person had to think of the attack first.
+
+## False alarms
+
+### 1. A health check looks like a beacon to the rules
+
+Session `test-00`. A monitoring program asks whether the shop is up.
+
+```
+time          client       server      request      gap
+1798515698.2  10.77.1.116  10.77.1.10  GET /health
+1798515713.2  10.77.1.116  10.77.1.10  GET /health  15.0
+1798515728.2  10.77.1.116  10.77.1.10  GET /health  15.0
+1798515743.2  10.77.1.116  10.77.1.10  GET /health  15.0
+1798515758.2  10.77.1.116  10.77.1.10  GET /health  15.0
+1798515773.2  10.77.1.116  10.77.1.10  GET /health  15.0
+1798515788.2  10.77.1.116  10.77.1.10  GET /health  15.0   <- alert
+```
+
+**Why.** The rule looks for regular timing, and this is perfectly regular. The
+alert comes at the seventh request, which gives the six gaps the rule needs.
+Health checks caused 20 of the rules' 22 false alarms.
+
+**What could help.** On a real network, someone would add the known monitoring
+server to an allow list. The rules here may not do that, because naming a lab
+address would be a giveaway.
