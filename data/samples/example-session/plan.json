@@ -1,125 +1,138 @@
 {
-  "session_id": "dev-04",
-  "seed": 1004,
+  "session_id": "dev-19",
+  "seed": 1019,
   "kind": "attack",
-  "net": "10.77.5",
+  "net": "10.77.20",
   "duration": 900,
   "episodes": [
     {
-      "id": "ep06",
+      "id": "ep02",
+      "kind": "attack",
+      "name": "port-scan",
+      "technique": "T1046",
+      "version": "loud",
+      "source_host": 130,
+      "start_offset": 82.5,
+      "estimated_seconds": 60,
+      "seed": 306020,
+      "dest_host": 10,
+      "dest_ports": []
+    },
+    {
+      "id": "ep08",
       "kind": "normal",
-      "name": "app-telemetry",
+      "name": "feed-reader",
       "technique": null,
       "version": null,
-      "source_host": 104,
-      "start_offset": 76.5,
+      "source_host": 204,
+      "start_offset": 85.4,
       "estimated_seconds": 380,
-      "seed": 486298,
+      "seed": 439367,
+      "dest_host": 10,
+      "dest_ports": [
+        80
+      ]
+    },
+    {
+      "id": "ep09",
+      "kind": "attack",
+      "name": "web-beacon",
+      "technique": "T1071.001",
+      "version": "quiet",
+      "source_host": 227,
+      "start_offset": 96.5,
+      "estimated_seconds": 400,
+      "seed": 675560,
       "dest_host": 20,
       "dest_ports": [
         80
       ]
     },
     {
-      "id": "ep07",
+      "id": "ep11",
       "kind": "attack",
-      "name": "dns-exfil",
-      "technique": "T1048.003",
+      "name": "sql-injection",
+      "technique": "T1190",
       "version": "loud",
-      "source_host": 199,
-      "start_offset": 128.4,
-      "estimated_seconds": 30,
-      "seed": 963236,
-      "dest_host": 53,
-      "dest_ports": [
-        53
-      ]
-    },
-    {
-      "id": "ep10",
-      "kind": "normal",
-      "name": "mistyped-login",
-      "technique": null,
-      "version": null,
-      "source_host": 114,
-      "start_offset": 156.9,
-      "estimated_seconds": 380,
-      "seed": 327285,
+      "source_host": 211,
+      "start_offset": 168.1,
+      "estimated_seconds": 15,
+      "seed": 203267,
       "dest_host": 10,
       "dest_ports": [
         80
       ]
     },
     {
-      "id": "ep03",
-      "kind": "normal",
-      "name": "cdn-names",
-      "technique": null,
-      "version": null,
-      "source_host": 241,
-      "start_offset": 211.8,
-      "estimated_seconds": 380,
-      "seed": 246539,
-      "dest_host": 53,
-      "dest_ports": [
-        53
-      ]
-    },
-    {
-      "id": "ep11",
-      "kind": "normal",
-      "name": "ssh-login",
-      "technique": null,
-      "version": null,
-      "source_host": 147,
-      "start_offset": 212.0,
-      "estimated_seconds": 380,
-      "seed": 408417,
+      "id": "ep04",
+      "kind": "attack",
+      "name": "ssh-guess",
+      "technique": "T1110.001",
+      "version": "quiet",
+      "source_host": 140,
+      "start_offset": 176.4,
+      "estimated_seconds": 400,
+      "seed": 868533,
       "dest_host": 10,
       "dest_ports": [
         22
       ]
     },
     {
-      "id": "ep04",
+      "id": "ep10",
       "kind": "normal",
-      "name": "cdn-names",
+      "name": "polite-crawler",
       "technique": null,
       "version": null,
-      "source_host": 107,
-      "start_offset": 225.0,
+      "source_host": 143,
+      "start_offset": 223.7,
       "estimated_seconds": 380,
-      "seed": 180501,
-      "dest_host": 53,
-      "dest_ports": [
-        53
-      ]
-    },
-    {
-      "id": "ep09",
-      "kind": "normal",
-      "name": "mistyped-login",
-      "technique": null,
-      "version": null,
-      "source_host": 213,
-      "start_offset": 266.6,
-      "estimated_seconds": 380,
-      "seed": 636421,
+      "seed": 461854,
       "dest_host": 10,
       "dest_ports": [
         80
       ]
     },
     {
-      "id": "ep08",
+      "id": "ep06",
       "kind": "normal",
-      "name": "admin-sweep",
+      "name": "cdn-names",
       "technique": null,
       "version": null,
-      "source_host": 173,
-      "start_offset": 366.9,
+      "source_host": 235,
+      "start_offset": 327.8,
       "estimated_seconds": 380,
-      "seed": 374732,
+      "seed": 111643,
+      "dest_host": 53,
+      "dest_ports": [
+        53
+      ]
+    },
+    {
+      "id": "ep07",
+      "kind": "normal",
+      "name": "cdn-names",
+      "technique": null,
+      "version": null,
+      "source_host": 202,
+      "start_offset": 341.7,
+      "estimated_seconds": 380,
+      "seed": 311037,
+      "dest_host": 53,
+      "dest_ports": [
+        53
+      ]
+    },
+    {
+      "id": "ep01",
+      "kind": "attack",
+      "name": "page-discovery",
+      "technique": "T1595.003",
+      "version": "quiet",
+      "source_host": 111,
+      "start_offset": 379.1,
+      "estimated_seconds": 320,
+      "seed": 56950,
       "dest_host": 10,
       "dest_ports": [
         80
@@ -127,59 +140,29 @@
     },
     {
       "id": "ep05",
-      "kind": "attack",
-      "name": "ssh-guess",
-      "technique": "T1110.001",
-      "version": "loud",
-      "source_host": 163,
-      "start_offset": 378.4,
-      "estimated_seconds": 60,
-      "seed": 772262,
-      "dest_host": 10,
-      "dest_ports": [
-        22
-      ]
-    },
-    {
-      "id": "ep01",
       "kind": "normal",
-      "name": "browse",
+      "name": "app-telemetry",
       "technique": null,
       "version": null,
-      "source_host": 112,
-      "start_offset": 388.4,
+      "source_host": 148,
+      "start_offset": 385.6,
       "estimated_seconds": 380,
-      "seed": 514923,
-      "dest_host": 10,
+      "seed": 806997,
+      "dest_host": 20,
       "dest_ports": [
         80
       ]
     },
     {
-      "id": "ep12",
+      "id": "ep03",
       "kind": "normal",
-      "name": "ssh-login",
+      "name": "mistyped-login",
       "technique": null,
       "version": null,
-      "source_host": 224,
-      "start_offset": 420.8,
+      "source_host": 226,
+      "start_offset": 422.9,
       "estimated_seconds": 380,
-      "seed": 989667,
-      "dest_host": 10,
-      "dest_ports": [
-        22
-      ]
-    },
-    {
-      "id": "ep02",
-      "kind": "attack",
-      "name": "page-discovery",
-      "technique": "T1595.003",
-      "version": "loud",
-      "source_host": 175,
-      "start_offset": 665.9,
-      "estimated_seconds": 30,
-      "seed": 413267,
+      "seed": 470347,
       "dest_host": 10,
       "dest_ports": [
         80
