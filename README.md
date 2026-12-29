@@ -15,3 +15,32 @@ and nothing new.
 
 *A real run of `make demo`, with the waiting times cut short.*
 
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph sealed["Sealed Docker network, no route out"]
+    clients["Clients: normal users and attacks,<br/>same image, random addresses"]
+    subgraph shared["One shared network namespace"]
+      servers["Shop, SSH, DNS and collector"]
+      capture["Capture"]
+    end
+    clients --> servers
+    servers -.-> capture
+  end
+  capture --> pcap["Saved packets"]
+  pcap --> suricata["Suricata"]
+  pcap --> zeek["Zeek"]
+  suricata --> rules["Alerts from rules"]
+  zeek --> rules
+  zeek --> features["Features per pair of computers per minute"]
+  features --> models["Baseline, Isolation Forest, random forest"]
+  rules --> score["Same scoring for all"]
+  models --> score
+  labels["Answer key"] --> score
+```
+
+The sensors work inside the servers' network namespace, because a container on
+a Docker network does not see traffic between other containers. The answer key
+only meets the alerts at the scoring step, so no detector can read it.
+
