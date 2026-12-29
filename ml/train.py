@@ -23,6 +23,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import GroupKFold, StratifiedGroupKFold, cross_val_predict
 from sklearn.tree import DecisionTreeClassifier
 
+from detect.sensors import RULES
 from evaluation.table import TABLES, load
 from evaluation.windows import SCORED
 from lab.stack import ROOT
@@ -132,6 +133,13 @@ def choose_settings(rows):
 
 def fingerprint(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def rules_fingerprint():
+    """One fingerprint for all rule files, so that a changed rule is noticed."""
+    files = sorted(path for path in RULES.rglob("*") if path.is_file())
+    text = "".join(f"{path.relative_to(RULES)} {fingerprint(path)}\n" for path in files)
+    return hashlib.sha256(text.encode()).hexdigest()
 
 
 def markdown(header, lines):
@@ -252,6 +260,7 @@ def freeze(rows, chosen, budgets, thresholds, table):
         "thresholds": thresholds,
         "settings": {name: found["settings"] for name, found in chosen.items()},
         "trained_on": {"file": str(table.relative_to(ROOT)), "sha256": fingerprint(table)},
+        "rules_sha256": rules_fingerprint(),
         "detectors_sha256": fingerprint(FROZEN / "detectors.joblib"),
         "versions": {
             "python": platform.python_version(),

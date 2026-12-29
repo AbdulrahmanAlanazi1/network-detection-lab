@@ -18,7 +18,7 @@ from evaluation import charts, scoring
 from evaluation.table import TABLES, load
 from evaluation.windows import SCORED
 from lab.stack import ROOT
-from ml.train import attack_kinds, load_frozen, markdown, matrix, never_seen
+from ml.train import attack_kinds, load_frozen, markdown, matrix, never_seen, rules_fingerprint
 
 RESULTS = ROOT / "docs" / "results"
 MODELS = ["Baseline", "Isolation Forest", "Random forest"]
@@ -290,6 +290,9 @@ def main(argv=None):
         print(f"{args.table} does not exist. Create the test sessions first.")
         return 1
     detectors, facts = load_frozen()
+    if rules_fingerprint() != facts["rules_sha256"]:
+        print("The rules have changed since they were frozen, so this would not be a fair test.")
+        return 1
     print(results(load(args.table), detectors, facts, args.out, "Results on the test sessions"))
     return 0
 
