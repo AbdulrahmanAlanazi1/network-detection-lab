@@ -1,0 +1,87 @@
+{
+  "features": [
+    "connections",
+    "different_ports",
+    "refused_share",
+    "web_requests",
+    "missing_page_share",
+    "different_page_share",
+    "longest_search",
+    "symbol_share",
+    "ssh_sessions",
+    "dns_queries",
+    "dns_name_length",
+    "connections_5m",
+    "different_ports_5m",
+    "refused_ports_5m",
+    "missing_pages_5m",
+    "ssh_sessions_5m",
+    "dns_characters_5m",
+    "average_gap_5m",
+    "gap_unevenness_5m"
+  ],
+  "budgets": {
+    "equal": 0.07295373665480427,
+    "strict": 0.01
+  },
+  "thresholds": {
+    "Baseline": {
+      "equal": 1.0,
+      "strict": 2.2962962962962963
+    },
+    "Isolation Forest": {
+      "equal": 0.5384043183303074,
+      "strict": 0.6400579969958825
+    },
+    "Random forest": {
+      "equal": 0.556286316535295,
+      "strict": 0.8007648529795937
+    },
+    "Random forest without dns-exfil": {
+      "equal": 0.5963161502678198,
+      "strict": 0.8271390852301284
+    },
+    "Random forest without page-discovery": {
+      "equal": 0.5550005826254383,
+      "strict": 0.7966107028802375
+    },
+    "Random forest without port-scan": {
+      "equal": 0.6141427022073889,
+      "strict": 0.8367723597478697
+    },
+    "Random forest without sql-injection": {
+      "equal": 0.5702050403186111,
+      "strict": 0.7885299079832947
+    },
+    "Random forest without ssh-guess": {
+      "equal": 0.48646401293572905,
+      "strict": 0.8346344816458453
+    },
+    "Random forest without web-beacon": {
+      "equal": 0.4741966354582319,
+      "strict": 0.7447692526131043
+    }
+  },
+  "settings": {
+    "Baseline": {},
+    "Isolation Forest": {
+      "max_samples": 256,
+      "max_features": 1.0
+    },
+    "Random forest": {
+      "min_samples_leaf": 3,
+      "max_features": "sqrt"
+    }
+  },
+  "trained_on": {
+    "file": "data/tables/dev.csv",
+    "sha256": "30515e519c6176b772f0d836ca6ac73aa15950e9e9b6ea6756fab3849f5948f0"
+  },
+  "rules_sha256": "492fe59f9d5be842bebf174d4f8c3082fd9c6b6dfbe754a57252b4f437dfb8df",
+  "detectors_sha256": "438641166e2ab667234cbe70133488661a12ebf81986c826042f2f3349f5f3dc",
+  "versions": {
+    "python": "3.13.18",
+    "scikit-learn": "1.10.0",
+    "numpy": "2.6.0"
+  }
+}
