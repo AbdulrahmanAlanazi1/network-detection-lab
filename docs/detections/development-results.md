@@ -41,22 +41,20 @@ test. The fair test uses new sessions.
 | page-discovery (quiet) | attack | 5 |  |  |  |  |  |  |  |
 | port-scan (loud) | attack | 5 | 5 | 5 |  |  |  |  |  |
 | port-scan (quiet) | attack | 4 |  | 4 |  |  |  |  |  |
-| sql-injection (loud) | attack | 3 |  |  |  |  |  |  |  |
-| sql-injection (quiet) | attack | 5 |  |  |  |  |  |  |  |
+| sql-injection (loud) | attack | 3 |  |  |  | 3 |  |  |  |
+| sql-injection (quiet) | attack | 5 |  |  |  | 5 |  |  |  |
 | ssh-guess (loud) | attack | 7 |  |  | 7 |  |  |  |  |
 | ssh-guess (quiet) | attack | 2 |  |  |  |  |  |  |  |
-| web-beacon (loud) | attack | 7 |  |  |  |  |  |  |  |
+| web-beacon (loud) | attack | 7 |  |  |  |  |  | 7 |  |
 | web-beacon (quiet) | attack | 3 |  |  |  |  |  |  |  |
 | admin-sweep | normal | 17 |  |  |  |  |  |  |  |
 | app-telemetry | normal | 16 |  |  |  |  |  |  |  |
-| browse | normal | 21 |  |  |  |  |  |  |  |
+| browse | normal | 21 |  |  |  |  |  | 1 |  |
 | cdn-names | normal | 20 |  |  |  |  |  |  |  |
-| health-check | normal | 13 |  |  |  |  |  |  |  |
+| health-check | normal | 13 |  |  |  |  |  | 13 |  |
 | mistyped-login | normal | 14 |  |  |  |  |  |  |  |
 | odd-search | normal | 27 |  |  |  |  |  |  |  |
 | polite-crawler | normal | 17 |  |  |  |  |  |  |  |
 | ssh-login | normal | 21 |  |  |  |  |  |  |  |
-
-Not written yet, so always empty: SQL injection, Beacon.
 
 Alerts that belong to no episode: 0.
