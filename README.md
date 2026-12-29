@@ -4,9 +4,10 @@
 with a machine learning detector, at the same false alarm budget, and where
 does each one fail?
 
-This project is in progress. The lab, the [rules](docs/detections/README.md) and the
-[learning detectors](docs/ml/README.md) work and are frozen. The test has not run
-yet, so there are no results.
+This project is in progress. The [rules](docs/detections/README.md) and the
+[learning detectors](docs/ml/README.md) were frozen, and then tested on 24 new
+sessions. See the [results](docs/results/README.md) and
+[where each detector failed](docs/failures.md).
 
 ## Safety
 
@@ -21,9 +22,10 @@ You need Linux, Docker with Compose, `make` and Python 3.12 or newer with the
 `venv` module.
 
 ```
-make demo    # one short session with a port scan, watched live by both sensors
-make test    # every test
-make clean   # remove everything the lab created
+make demo       # one short session with a port scan, watched live by both sensors
+make test       # every test
+make evaluate   # rebuild every result table and chart from saved data
+make clean      # remove everything the lab created
 ```
 
 ## If a sensor seems blind
