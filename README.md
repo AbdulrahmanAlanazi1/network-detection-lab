@@ -44,3 +44,23 @@ The sensors work inside the servers' network namespace, because a container on
 a Docker network does not see traffic between other containers. The answer key
 only meets the alerts at the scoring step, so no detector can read it.
 
+## Run it
+
+You need Linux with Docker, Compose, `make` and Python 3.12 or newer. The
+[setup guide](docs/setup.md) covers a new Ubuntu machine and Windows.
+
+```
+make demo        # one short session with a port scan, watched live by both sensors
+```
+
+| Command | What it does |
+|---|---|
+| `make test` | Runs every test, including the safety refusals |
+| `make evaluate` | Rebuilds every result table, chart and the web report from saved data |
+| `make reproduce` | Repeats the whole experiment in a copy, in about 3 hours |
+| `make clean` | Removes everything the lab created, including recorded sessions |
+
+**Safety:** the shop and the SSH account are deliberately weak, and the attacks
+are real techniques. Run them only through these commands. Attacks refuse to
+start unless the network is sealed. Read the [safety notice](docs/safety.md).
+
