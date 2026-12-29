@@ -14,7 +14,7 @@ behaviour is visible too. `ml/features.py` works them out from Zeek's logs.
 | `different_page_share` | Whether each request is for something new, or the same page again and again as a timer does. |
 | `longest_search` | The length of the longest search text. An injected command is longer than a product name. |
 | `symbol_share` | The share of characters in the search that are not letters, digits or spaces. Commands need quotes, commas and dashes. |
-| `ssh_sessions`, `ssh_sessions_5m` | How often a login is attempted. Zeek cannot see whether the password was right, because SSH is encrypted. |
+| `ssh_sessions`, `ssh_sessions_5m` | How often a login is attempted. The password is encrypted. Zeek does estimate whether a login worked, but this was overlooked and is not used (see [failures](../failures.md)). |
 | `dns_queries` | How many names are looked up. |
 | `dns_name_length` | How long the part in front of the domain is. Data hidden in names makes them long. |
 | `dns_characters_5m` | How many characters of different names were sent, which limits how much data they can carry. |
