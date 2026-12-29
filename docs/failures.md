@@ -186,3 +186,27 @@ the real attack no higher than 0.43, so its order was wrong. Such jobs caused
 
 **What could help.** The `auth_success` column, as in missed attack 1. It is
 Zeek's estimate and not proof, so it would need its own test.
+
+### 4. A program that keeps retrying looks like a slow scan
+
+Session `test-01`. A program looks for a database that is switched off. It
+tries three ports in turn.
+
+```
+time          client       server      port   result   gap
+1798515316.8  10.77.2.193  10.77.2.10  3306   refused
+1798515348.1  10.77.2.193  10.77.2.10  27017  refused  31.3
+1798515379.3  10.77.2.193  10.77.2.10  5432   refused  31.3
+1798515410.6  10.77.2.193  10.77.2.10  3306   refused  31.3
+1798515441.8  10.77.2.193  10.77.2.10  27017  refused  31.3
+1798515473.1  10.77.2.193  10.77.2.10  5432   refused  31.3
+... 3 more
+```
+
+**Why.** Refused connections to several ports are also how a slow scan begins.
+The random forest scored the second minute 0.93. This caused 21 of its 72 false
+alarms.
+
+**Why the rules stayed silent.** The slow scan rule waits for 10 different
+refused ports in 10 minutes, and this program only ever tries three. Here a
+limit chosen by a person worked better than a learned one.
