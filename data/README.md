@@ -19,11 +19,14 @@ no detector container ever mounts, so no detector can read the answers.
 ## Why the pcaps are not in git
 
 The pcaps are large and are regenerated from the seeds, so git holds only the
-seeds and hashes (`samples/dev-sessions.md`) and one small worked example
-(`samples/example-session/`). Create the full development set with:
+seeds and hashes (`samples/dev-sessions.md` and `samples/test-sessions.md`) and
+one small worked example (`samples/example-session/`). Create the full development set with:
 
     make sessions        # 20 sessions, 15 minutes each, into data/dev/
     make verify          # confirm every labelled episode is in its pcap
+
+The 24 test sessions come from `make test-sessions`. The feature tables of both
+sets are in `tables/`, so `make evaluate` needs no pcaps.
 
 ## Why there are 20 development sessions
 
