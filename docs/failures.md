@@ -1,0 +1,45 @@
+# Where the detectors failed
+
+Four missed attacks and four false alarms from the test sessions, with the log
+lines behind each one. All are real records, shortened to the useful columns.
+Times are seconds since 1970, and `gap` is the time since the line above.
+
+`python3 -m evaluation.explain` lists every mistake of every detector. Add
+`--logs test-01 --pair 11` to print all records of one pair of computers. Both
+need Docker and the test captures in `data/test/`.
+
+The detectors were frozen before these sessions existed, so nothing here has
+been fixed. Each part says what could help, as an idea that was not tested.
+
+## Missed attacks
+
+### 1. Slow password guessing, missed by every detector
+
+Session `test-01`, episode `ep04`. The attacker tries six passwords, one every
+56 seconds.
+
+```
+time          client       server      service  auth_success  gap
+1798515424.8  10.77.2.233  10.77.2.10  ssh      (not set)
+1798515480.5  10.77.2.233  10.77.2.10  ssh      (not set)     55.6
+1798515536.1  10.77.2.233  10.77.2.10  ssh      (not set)     55.7
+1798515591.8  10.77.2.233  10.77.2.10  ssh      (not set)     55.7
+1798515647.4  10.77.2.233  10.77.2.10  ssh      (not set)     55.7
+1798515703.1  10.77.2.233  10.77.2.10  ssh      (not set)     55.7
+```
+
+**Why the rule missed it.** It needs 10 SSH connections in 60 seconds. This
+attack makes one or two.
+
+**Why the random forest missed it.** Its highest score was 0.43, and the
+threshold is 0.56. The five slow guessing attacks in the development sessions
+had gaps of 32 to 48 seconds. In the test it caught the three with gaps inside
+that range (36, 38 and 47 seconds) and missed the three outside it (31, 53 and
+56 seconds). That fits a model that learned the timing of a few examples
+instead of the idea of guessing, though six attacks are too few to prove it.
+
+**What could help.** Zeek's own log already held a clue. It estimates from
+packet sizes whether a login worked. It marked no login as successful in all
+six slow guessing attacks, and every login as successful in all 17 scheduled
+jobs of the test. No feature or rule here uses that field. Leaving it out was a
+design mistake, found only after the freeze.
