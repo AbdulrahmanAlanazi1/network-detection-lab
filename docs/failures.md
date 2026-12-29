@@ -165,3 +165,24 @@ pattern look regular.
 
 **What could help.** Waiting for more gaps would make this rarer, but it would
 also delay the alert for a real beacon.
+
+### 3. A scheduled job looks like password guessing to the random forest
+
+Session `test-06`. A job logs in over SSH with the right password.
+
+```
+time          client       server      service  auth_success  gap
+1798516255.3  10.77.7.191  10.77.7.10  ssh      true
+1798516304.4  10.77.7.191  10.77.7.10  ssh      true          49.0
+1798516353.4  10.77.7.191  10.77.7.10  ssh      true          49.0
+1798516402.5  10.77.7.191  10.77.7.10  ssh      true          49.1
+1798516451.5  10.77.7.191  10.77.7.10  ssh      true          49.0
+```
+
+**Why.** To the features, this and missed attack 1 are nearly the same: one SSH
+connection a minute at a steady pace. The model scored this job up to 0.84 and
+the real attack no higher than 0.43, so its order was wrong. Such jobs caused
+26 of its 72 false alarms, more than anything else.
+
+**What could help.** The `auth_success` column, as in missed attack 1. It is
+Zeek's estimate and not proof, so it would need its own test.
