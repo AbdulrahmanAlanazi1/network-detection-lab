@@ -113,8 +113,25 @@ def _place(rng, episodes_wanted, duration):
     return sorted(placed, key=lambda e: e.start_offset)
 
 
-def build_plan(session_id, seed, kind, net="10.77.0", duration=900):
-    """Return a repeatable plan. kind is "attack" or "normal"."""
+def balanced_versions(seed):
+    """Return two choices of version for all six attacks, each the opposite of the other.
+
+    Each has three loud and three quiet attacks. Used together, they give every
+    attack once in each version.
+    """
+    names = sorted(ATTACKS)
+    loud = set(random.Random(seed).sample(names, len(names) // 2))
+    first = {name: "loud" if name in loud else "quiet" for name in names}
+    second = {name: "quiet" if name in loud else "loud" for name in names}
+    return first, second
+
+
+def build_plan(session_id, seed, kind, net="10.77.0", duration=900, versions=None):
+    """Return a repeatable plan. kind is "attack" or "normal".
+
+    An attack session has a random few attacks, or exactly those in versions,
+    which is {attack: "loud" or "quiet"}.
+    """
     rng = random.Random(seed)
     wanted = []
 
@@ -124,9 +141,12 @@ def build_plan(session_id, seed, kind, net="10.77.0", duration=900):
         wanted.append(("normal", name, None, None, NORMAL_RUNTIME))
 
     if kind == "attack":
-        chosen = rng.sample(sorted(ATTACKS), rng.randint(3, 5))
-        for name in chosen:
-            version = rng.choice(VERSIONS)
+        if versions:
+            chosen = sorted(versions.items())
+        else:
+            names = rng.sample(sorted(ATTACKS), rng.randint(3, 5))
+            chosen = [(name, rng.choice(VERSIONS)) for name in names]
+        for name, version in chosen:
             technique = ATTACKS[name][1]
             runtime = RUNTIME[name][0 if version == "loud" else 1]
             wanted.append(("attack", name, technique, version, runtime))

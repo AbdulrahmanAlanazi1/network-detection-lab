@@ -7,7 +7,8 @@ manifest already exists is skipped, so you can stop and start again.
     python3 -m lab.make_sessions --stage dev --count 20 --duration 900 --jobs 4
 
 Development and test sessions are built the same way but with different seeds
-and folders. Test sessions are only created in Stage 5.
+and folders. Test sessions are only created once the detectors
+are frozen, under the git tag detectors-frozen.
 """
 
 import argparse
@@ -18,10 +19,11 @@ from pathlib import Path
 
 from lab.session import run_session
 from lab.stack import ROOT, Stack
-from traffic.plan import build_plan
+from traffic.plan import balanced_versions, build_plan
 
-# How many sessions out of every group of three contain no attacks.
-NORMAL_EVERY = 3
+# One development session in three has no attacks, and one test session in two.
+# The test needs more normal traffic, because false alarms are rare.
+NORMAL_EVERY = {"dev": 3, "test": 2}
 BASE_SEED = {"dev": 1000, "test": 5000}
 
 
@@ -38,9 +40,16 @@ def git_commit():
 def plan_for(stage, index, duration):
     """Build the plan for one session: its seed, subnet and whether it attacks."""
     seed = BASE_SEED[stage] + index
-    kind = "normal" if index % NORMAL_EVERY == 0 else "attack"
+    kind = "normal" if index % NORMAL_EVERY[stage] == 0 else "attack"
+    versions = None
+    if stage == "test" and kind == "attack":
+        # Every attack session has all six attacks. Two attack sessions in a row
+        # share a draw and use opposite versions, so each attack is loud exactly
+        # as often as it is quiet.
+        order = index // 2
+        versions = balanced_versions(BASE_SEED[stage] + order // 2)[order % 2]
     net = f"10.77.{index + 1}"  # a distinct /24 per session, all inside 10.77.0.0/16
-    return build_plan(f"{stage}-{index:02d}", seed, kind, net=net, duration=duration)
+    return build_plan(f"{stage}-{index:02d}", seed, kind, net, duration, versions)
 
 
 def make_sessions(stage, count, duration, jobs, out_root):
