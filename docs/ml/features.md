@@ -29,3 +29,31 @@ behaviour is visible too. `ml/features.py` works them out from Zeek's logs.
   at another time of day.
 - **Message sizes.** Every simulated beacon posts the same number of bytes, so
   its size would give it away without saying anything about real beacons.
+
+## Features that are almost perfect
+
+A feature that separates an attack perfectly can be a real sign of it, or a
+mistake in how the lab was built. `ml/train.py` tests every feature on its own,
+and [development-results.md](development-results.md) lists those that reach 0.95.
+
+**The first check found mistakes in the lab.** Only attackers used quotes or
+long text in searches. Only attackers looked up short random names, logged in
+slowly over SSH or were refused slowly. Beacons always posted 26 bytes and
+normal programs always 7. A model would have looked good for the wrong reasons.
+Normal users now do these things too, and all sessions were recorded again.
+The random forest's average precision on the development sessions went from 0.92
+to 0.82. Not all of that is due to the harder traffic, because the new sessions
+also contain a different mix of attacks. The older recordings are not kept here.
+
+**What is left after that:**
+
+| Features | Attack | Real sign, or the lab? |
+|---|---|---|
+| Counts and `average_gap_5m` | every loud attack | Real. Loud attacks are fast on purpose. No normal activity in the lab is that busy, but on a real network a backup or a busy proxy would be. |
+| `different_ports_5m`, `refused_ports_5m` | quiet port scan | Real. Trying many ports is what a scan is, however slow. |
+| `missing_page_share`, `missing_pages_5m` | quiet page discovery | Partly the lab. Guessing names does cause missing pages, but few normal users in the lab meet as many. |
+| `longest_search`, `symbol_share` | SQL injection | Partly the lab. Injected commands are long and full of symbols, but the lab only uses four of them. |
+| `dns_name_length`, `dns_characters_5m` | quiet data in DNS | Mostly the lab. The simulator always hides exactly 8 characters in a name, so a model can learn that number. Real tools vary. |
+
+So the results for the last three rows are probably better than they would be on
+a real network.
