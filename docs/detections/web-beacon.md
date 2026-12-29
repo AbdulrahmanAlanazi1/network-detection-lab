@@ -37,6 +37,6 @@ checks and leave them out.
 
 - Add a random delay to each check-in. The quiet version in this lab does this,
   and the script misses it.
-- Check in less than about once every 90 seconds, so that fewer than 6 gaps fit
+- Leave more than 100 seconds between check-ins, so that fewer than 6 gaps fit
   into ten minutes
 - Send other web requests to the same server in between
