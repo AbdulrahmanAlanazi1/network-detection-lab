@@ -121,14 +121,16 @@ for saved captures.
 
 ## Limits
 
-- All traffic is synthetic. Scripts play the users as well as the attackers.
-- There is one small network and one place to watch it from.
-- The attacks and the rules come from the same project, so the rules may fit
+- **All traffic is synthetic.** Scripts play the users as well as the attackers.
+- **The view is narrow.** There is one small network and one place to watch it
+  from.
+- **The attacks and the rules come from the same project.** The rules may fit
   these attacks better than others.
-- The development and test sessions come from the same generator, which makes
-  the test easier than new traffic would be.
-- The sample is small, and some lab habits remain that a model can learn. The
-  clearest is that quiet DNS attacks always use names of eight characters.
+- **The test is easier than new traffic would be.** The development and test
+  sessions come from the same generator.
+- **The sample is small.**
+- **Some lab habits remain that a model can learn.** The clearest is that quiet
+  DNS attacks always use names of eight characters.
 - **These results do not predict performance on a real network.**
 
 ## What I learned
