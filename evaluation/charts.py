@@ -24,22 +24,42 @@ def save(figure, path):
     plt.close(figure)
 
 
-def precision_recall(curves, rules, path):
-    """curves is {detector: (recall, precision)}, and rules is one (recall, precision)."""
-    figure, axes = plt.subplots(figsize=(7, 4.6))
-    for name, (recall, precision) in curves.items():
-        axes.plot(recall, precision, color=COLOURS[name], linewidth=2, label=name)
-    axes.plot(*rules, "D", color=INK, markersize=9, markeredgecolor=SURFACE, label="Rules")
-    axes.annotate("Rules", rules, xytext=(9, 7), textcoords="offset points", fontweight="bold")
-    axes.set(xlim=(0, 1.02), ylim=(0, 1.04))
-    axes.set_xlabel("Recall: share of attack windows that are flagged")
-    axes.set_ylabel("Precision: share of flagged windows\nthat are attacks")
-    axes.grid(color=GRID, linewidth=0.8)
-    axes.set_axisbelow(True)
-    axes.spines[:].set_visible(False)
-    axes.tick_params(length=0)
-    axes.legend(frameon=False, loc="lower left")
-    save(figure, path)
+def precision_recall(curves, rules, folder):
+    """One panel for each model, drawn once for light pages and once for dark ones.
+
+    curves is {detector: (recall, precision)}, and rules is one (recall, precision).
+    """
+    for name, ink, soft in (
+        ("precision-recall.svg", "#1f2328", "#59636e"),
+        ("precision-recall-dark.svg", "#e6edf3", "#9da7b3"),
+    ):
+        # The text stays text, so the page's own font is used and it stays sharp.
+        with plt.rc_context({"svg.fonttype": "none", "font.size": 10.5}):
+            draw_panels(curves, rules, folder / name, ink, soft)
+        text = (folder / name).read_text()
+        fonts = "'Segoe UI', Helvetica, Arial, 'DejaVu Sans'"
+        (folder / name).write_text(text.replace("'DejaVu Sans'", fonts))
+
+
+def draw_panels(curves, rules, path, ink, soft):
+    figure, panels = plt.subplots(1, len(curves), figsize=(9, 3.5), sharey=True)
+    figure.subplots_adjust(left=0.085, right=0.975, top=0.89, bottom=0.19, wspace=0.2)
+    for axes, name in zip(panels, curves, strict=True):
+        axes.plot(*curves[name], color=ink, linewidth=1.6, drawstyle="steps-post")
+        axes.plot(*rules, "o", color=ink, markersize=7)
+        pointer = {"arrowstyle": "-", "color": soft, "shrinkB": 5}
+        axes.annotate("Rules", rules, xytext=(0.1, 0.3), color=ink, arrowprops=pointer)
+        axes.set_title(name, loc="left", color=ink, fontsize=12, fontweight="bold")
+        axes.set(xlim=(0, 1.02), ylim=(0, 1.04))
+        axes.set_xticks([0, 0.5, 1], ["0%", "50%", "100%"])
+        axes.set_yticks([0, 0.5, 1], ["0%", "50%", "100%"])
+        axes.tick_params(colors=soft, length=3)
+        axes.spines[["top", "right"]].set_visible(False)
+        axes.spines[["left", "bottom"]].set_color(soft)
+        axes.set_xlabel("Recall", color=soft)
+    panels[0].set_ylabel("Precision", color=soft)
+    figure.savefig(path, transparent=True, metadata={"Date": None})
+    plt.close(figure)
 
 
 def caught_grid(attacks, detectors, counts, path):

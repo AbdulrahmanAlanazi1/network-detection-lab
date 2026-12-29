@@ -133,7 +133,7 @@ def results(rows, detectors_trained, facts, folder, title):
         (rules & is_attack).sum() / is_attack.sum(),
         (rules & is_attack).sum() / max(rules.sum(), 1),
     )
-    charts.precision_recall(curves, point, folder / "precision-recall.svg")
+    charts.precision_recall(curves, point, folder)
 
     sources = {n: scoring.false_alarm_sources(rows, d["flags"]) for n, d in detectors.items()}
     activities = sorted({row["activity"] for row in rows if row["side"] == "normal"})
@@ -237,7 +237,13 @@ hour in the sessions with normal use only, {scoring.normal_hours(rows):.1f} hour
 With {normal.sum()} normal windows, this test cannot show a false alarm rate below about
 {percent(scoring.highest_rate_not_ruled_out(normal.sum()), 2)}, even for a detector that raised none.
 
-![Precision and recall of the models at every threshold, and of the rules](precision-recall.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="precision-recall-dark.svg">
+  <img src="precision-recall.svg" alt="Precision and recall of each model at every threshold, and of the rules">
+</picture>
+
+Each line is one model at every threshold, and the dot is the rules. Further up
+and to the right is better.
 
 Average precision sums up each curve. Guessing would give {is_attack.mean():.2f}.
 

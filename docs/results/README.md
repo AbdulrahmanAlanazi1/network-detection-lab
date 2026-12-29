@@ -73,7 +73,13 @@ hour in the sessions with normal use only, 3.0 hours in all.
 With 637 normal windows, this test cannot show a false alarm rate below about
 0.47%, even for a detector that raised none.
 
-![Precision and recall of the models at every threshold, and of the rules](precision-recall.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="precision-recall-dark.svg">
+  <img src="precision-recall.svg" alt="Precision and recall of each model at every threshold, and of the rules">
+</picture>
+
+Each line is one model at every threshold, and the dot is the rules. Further up
+and to the right is better.
 
 Average precision sums up each curve. Guessing would give 0.25.
 
