@@ -4,7 +4,9 @@
 with a machine learning detector, at the same false alarm budget, and where
 does each one fail?
 
-This project is in progress. There are no results yet. The lab itself works.
+This project is in progress. The lab, the [rules](docs/detections/README.md) and the
+[learning detectors](docs/ml/README.md) work and are frozen. The test has not run
+yet, so there are no results.
 
 ## Safety
 
