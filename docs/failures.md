@@ -66,3 +66,28 @@ five minutes. A limit near 48 would also flag ordinary lookups.
 The attack always uses names with exactly eight characters, which is a habit of
 this lab and an easy thing to learn (see [features](ml/features.md)). An
 attacker who varies the length may not be caught.
+
+### 3. A beacon with random timing, missed by the rules
+
+Session `test-01`, episode `ep14`.
+
+```
+time          client       server      request       gap
+1798515291.0  10.77.2.228  10.77.2.20  POST /beacon
+1798515326.3  10.77.2.228  10.77.2.20  POST /beacon  35.3
+1798515357.2  10.77.2.228  10.77.2.20  POST /beacon  30.9
+1798515382.3  10.77.2.228  10.77.2.20  POST /beacon  25.1
+1798515405.6  10.77.2.228  10.77.2.20  POST /beacon  23.3
+1798515427.2  10.77.2.228  10.77.2.20  POST /beacon  21.6
+1798515444.5  10.77.2.228  10.77.2.20  POST /beacon  17.3
+1798515473.1  10.77.2.228  10.77.2.20  POST /beacon  28.6
+```
+
+**Why the rule missed it.** It alerts when the gaps differ from their average
+by 10% or less. Here they differ by about 18%. A higher limit would catch this
+beacon, but the rule already flags innocent programs at 10% (see false alarms
+1 and 2).
+
+**The random forest caught it late.** Its scores were 0.53, 0.53, 0.17 and
+0.67, so only the fourth minute passed the threshold of 0.56. It missed two of
+the six beacons like this.
