@@ -43,3 +43,26 @@ packet sizes whether a login worked. It marked no login as successful in all
 six slow guessing attacks, and every login as successful in all 17 scheduled
 jobs of the test. No feature or rule here uses that field. Leaving it out was a
 design mistake, found only after the freeze.
+
+### 2. Small amounts of data hidden in DNS, missed by the rules
+
+Session `test-01`, episode `ep07`. The attacker sends 48 characters in six
+lookups.
+
+```
+time          client       server      query                 gap
+1798515492.6  10.77.2.197  10.77.2.53  cdurfe42.syncbox.lab
+1798515513.0  10.77.2.197  10.77.2.53  n4lrivog.syncbox.lab  20.4
+1798515533.4  10.77.2.197  10.77.2.53  h70ivkbk.syncbox.lab  20.4
+1798515553.8  10.77.2.197  10.77.2.53  tgzt9ris.syncbox.lab  20.4
+1798515574.3  10.77.2.197  10.77.2.53  gel53rwi.syncbox.lab  20.4
+1798515594.7  10.77.2.197  10.77.2.53  3c7sovtg.syncbox.lab  20.4
+```
+
+**Why the rule missed it.** It alerts at 500 characters under one domain in
+five minutes. A limit near 48 would also flag ordinary lookups.
+
+**The random forest caught it, but do not trust that much.** It scored 0.92.
+The attack always uses names with exactly eight characters, which is a habit of
+this lab and an easy thing to learn (see [features](ml/features.md)). An
+attacker who varies the length may not be caught.
