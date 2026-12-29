@@ -4,6 +4,9 @@
 analyse the same network traffic under the same false alarm budget, and where
 does each approach fail?**
 
+**[See the results page](https://abdulrahmanalanazi1.github.io/network-detection-lab/)**,
+which shows every test attack minute by minute.
+
 The rules caught all 36 loud attacks and 12 of 36 quiet ones, and a random
 forest set to about the same number of false alarms caught 34 and 23. At the
 limit chosen before the test, the forest caught 36 and 31, but it raised 72
