@@ -11,6 +11,15 @@ export {
 
 	## How long a request is remembered.
 	const window = 10min &redef;
+
+	## How many gaps are needed before deciding.
+	const min_gaps = 6 &redef;
+
+	## Shorter average gaps, in seconds, are ignored: that is a page loading.
+	const min_average = 1.0 &redef;
+
+	## How uneven the gaps may be, as a share of the average gap.
+	const max_unevenness = 0.1 &redef;
 }
 
 # For each pair (client, server): when each recent request was sent.
@@ -19,25 +28,24 @@ global requests: table[addr, addr] of vector of time &write_expire=window;
 # Decide whether these gaps, in seconds, look like a timer.
 function looks_like_beacon(gaps: vector of double): bool
 	{
-	# TODO(me): write this function. When it is ready, delete this TODO block.
-	# The tests in tests/rules/ then expect the script to work.
-	#
-	# What it must do
-	#   - return T for a beacon that checks in every 20 seconds
-	#   - return F for a program that sends reports at irregular times
-	#
-	# Hints
-	#   1. Two or three even gaps can happen by chance. How many do you want
-	#      before you decide? |gaps| is the number of gaps.
-	#   2. Work out the average gap first. "for ( i, gap in gaps )" visits each one.
-	#   3. Then measure how far the gaps are from the average. One simple way
-	#      is the average distance; |x| gives the size of a number.
-	#   4. Being 2 seconds off matters for a 5-second timer, but not for a
-	#      10-minute one. What can you divide by to make that fair?
-	#   5. A page that loads ten pictures at once also has even gaps, close to
-	#      zero. Should very short gaps count?
-	#   6. Put your limits next to "window" above, so that they have names.
-	return F;
+	if ( |gaps| < min_gaps )
+		return F;
+
+	# The average gap.
+	local total = 0.0;
+	for ( i, gap in gaps )
+		total += gap;
+	local average = total / |gaps|;
+	if ( average < min_average )
+		return F;
+
+	# How far the gaps are from the average, on average.
+	local distance = 0.0;
+	for ( j, other in gaps )
+		distance += |other - average|;
+	local unevenness = distance / |gaps| / average;
+
+	return unevenness <= max_unevenness;
 	}
 
 event http_request(c: connection, method: string, original_URI: string,
