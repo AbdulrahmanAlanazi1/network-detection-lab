@@ -106,3 +106,48 @@ More detail: [the rules](docs/detections/README.md),
 [ten pitfalls and how they were handled](docs/pitfalls.md) and
 [the papers behind it](docs/reading.md).
 
+## Where it fails
+
+- **The rules miss slow attacks.** They caught no quiet password guessing, page
+  discovery, beacon or DNS attack.
+- **The beacon rule cannot tell a beacon from a health check.** Health checks
+  caused 20 of the rules' 22 false alarms.
+- **The random forest only knows what it was shown.** Without port scans in its
+  training, it missed even a scan of 300 ports in a moment.
+- **The random forest went over its budget.** It was set to flag 7.3% of normal
+  windows and flagged 11.3% in the test.
+- **A useful clue was overlooked.** Zeek estimates whether an SSH login worked,
+  and no detector uses it. This was found after the freeze, so it is reported
+  and not fixed.
+
+[Four misses and four false alarms](docs/failures.md) are explained with their
+log lines.
+
+## If a sensor seems blind
+
+Packets between containers have unfinished checksums, because the sending
+computer leaves that work for a network card they never reach. Suricata and
+Zeek ignore such packets when they read a saved capture, which looks exactly
+like a rule that does not work. Use `suricata -k none` and `zeek -C`. Live
+Zeek needs `-C` too. `tests/sensors/test_checksums.py` proves the difference
+for saved captures.
+
+## Limits
+
+- All traffic is synthetic. Scripts play the users as well as the attackers.
+- There is one small network and one place to watch it from.
+- The attacks and the rules come from the same project, so the rules may fit
+  these attacks better than others.
+- The development and test sessions come from the same generator, which makes
+  the test easier than new traffic would be.
+- The sample is small, and some lab habits remain that a model can learn. The
+  clearest is that quiet DNS attacks always use names of eight characters.
+- **These results do not predict performance on a real network.**
+
+## What I learned
+
+TODO(me)
+
+## Licence
+
+[MIT](LICENSE)
