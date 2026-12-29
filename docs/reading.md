@@ -23,3 +23,23 @@ Privacy, 2010. [PDF](https://www1.icsi.berkeley.edu/pubs/networking/outsidethe10
 **Used here:** each mistake is explained from the logs in
 [failures.md](failures.md), and the random forest is tested on attack types it
 has never seen.
+
+## Arp and others, 2022
+
+Daniel Arp and others, "Dos and Don'ts of Machine Learning in Computer
+Security", USENIX Security Symposium, 2022.
+[PDF](https://arxiv.org/pdf/2010.09470)
+
+1. The authors name ten common pitfalls in security research that uses machine
+   learning.
+2. They reviewed 30 papers from top security conferences, and every one had at
+   least three of the pitfalls.
+3. Sampling bias was the most common, at least partly present in about 90% of
+   the papers.
+4. In one of four case studies, a simple boxplot method did as well as a
+   complex neural network at detecting network attacks.
+5. The results of such work can look much better than they are, so the authors
+   give advice for avoiding each pitfall.
+
+**Used here:** [pitfalls.md](pitfalls.md) goes through all ten. The case study
+is also why the project has a simple baseline.
