@@ -40,10 +40,6 @@ MUST_STAY_SILENT = [
     (BEACON, "app-telemetry"),
     (DNS_VOLUME, "cdn-names"),
 ]
-FILES = {
-    SQL_INJECTION: RULES / "suricata" / "web-sqli.rules",
-    BEACON: RULES / "zeek" / "beacon.zeek",
-}
 
 
 @cache
@@ -51,23 +47,15 @@ def rules_that_fired(sample):
     return {alert["rule"] for alert in all_alerts(SAMPLES / f"{sample}.pcap")}
 
 
-def expect_failure_if_unwritten(rule):
-    """Two detections start as a TODO. Until they are written, they cannot work."""
-    if rule in FILES and "TODO(me)" in FILES[rule].read_text():
-        pytest.xfail(f"{FILES[rule].name} is not written yet")
-
-
 @pytest.mark.docker
 @pytest.mark.parametrize(("rule", "sample"), MUST_ALERT)
 def test_rule_alerts_on_its_attack(rule, sample):
-    expect_failure_if_unwritten(rule)
     assert rule in rules_that_fired(sample)
 
 
 @pytest.mark.docker
 @pytest.mark.parametrize(("rule", "sample"), MUST_STAY_SILENT)
 def test_rule_ignores_its_lookalike(rule, sample):
-    expect_failure_if_unwritten(rule)
     assert rule not in rules_that_fired(sample)
 
 
