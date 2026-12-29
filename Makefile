@@ -49,6 +49,7 @@ test-table: .venv
 
 evaluate: .venv
 	.venv/bin/python -m evaluation.evaluate
+	.venv/bin/python -m evaluation.report
 
 # Works in a copy, so the published detectors and results are never replaced.
 # Run it again to carry on after an interruption.
