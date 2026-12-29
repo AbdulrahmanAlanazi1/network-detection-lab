@@ -31,7 +31,7 @@ samples: .venv
 images:
 	docker compose --profile build-only build --quiet
 
-.venv: requirements-dev.txt
+.venv: requirements-dev.txt requirements.txt
 	python3 -m venv .venv
 	.venv/bin/pip install --quiet --requirement requirements-dev.txt
 	touch .venv
