@@ -1,4 +1,4 @@
-.PHONY: help demo sessions verify tune samples images test test-unit test-rules test-lab lint clean
+.PHONY: help demo sessions verify tune table train freeze evaluate samples images test test-unit test-rules test-lab lint clean
 
 help:
 	@echo "make demo       run one short session with live Suricata and Zeek"
@@ -7,6 +7,10 @@ help:
 	@echo "make test-rules run only the tests of the detection rules"
 	@echo "make test-lab   run only the tests of the lab and its captures"
 	@echo "make tune       show how the rules behave on the development sessions"
+	@echo "make table      save the development windows in one small table"
+	@echo "make train      show how the learning detectors do on that table"
+	@echo "make freeze     train them for good and save them, before the test"
+	@echo "make evaluate   score the frozen detectors on the test sessions"
 	@echo "make samples    cut the rule tests' small captures from those sessions"
 	@echo "make lint       check code style"
 	@echo "make sessions   create the development sessions (long: 15 min each)"
@@ -24,6 +28,18 @@ verify: .venv
 
 tune: .venv
 	.venv/bin/python -m detect.tune --write
+
+table: .venv
+	.venv/bin/python -m evaluation.table --stage dev
+
+train: .venv
+	.venv/bin/python -m ml.train
+
+freeze: .venv
+	.venv/bin/python -m ml.train --freeze
+
+evaluate: .venv
+	.venv/bin/python -m evaluation.evaluate
 
 samples: .venv
 	.venv/bin/python -m tests.cut_samples
