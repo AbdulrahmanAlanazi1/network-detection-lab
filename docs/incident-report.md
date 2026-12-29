@@ -88,3 +88,49 @@ characters in total, so little could have been sent this way.
   a password. The user should be asked, because a lucky guess looks the same.
 - **10.77.2.193** was refused on three database ports every 31 seconds. That
   fits a program with a wrong setting.
+
+## ATT&CK mapping
+
+Enterprise v20.2.
+
+| Activity | Technique | Confidence |
+|---|---|---|
+| SQL injection | T1190 Exploit Public-Facing Application | High. The reply contains the data. |
+| Port scan | T1046 Network Service Discovery | High |
+| Hidden pages | T1595.003 Wordlist Scanning | High |
+| Repeated SSH logins | T1110.001 Password Guessing | Medium. No proof that the logins failed. |
+| Regular posts | T1071.001 Web Protocols | Low. The content was not understood. |
+| Random names | T1048.003 Exfiltration Over Unencrypted Non-C2 Protocol | Low. The content was not understood. |
+
+## Impact
+
+- **Confirmed:** the names and passwords of two users were read. The list of
+  products and the layout of the database were read as well.
+- **Not seen:** no login to the shop was sent after the theft, and there is no
+  sign that data was changed.
+- **Not known:** whether the passwords are used on other systems, and what the
+  posts and the random names carried.
+
+## Response
+
+On a real network, in this order:
+
+1. Block 10.77.2.234 from the shop, and keep the capture and logs as evidence.
+2. Take the search page offline until it is fixed.
+3. Reset the passwords of alice and bob, and anywhere they were used again.
+4. Find out who uses the six computers, and examine them.
+5. Check the SSH server's own log for the logins from 10.77.2.233 and
+   10.77.2.182.
+6. Ask the owner of 10.77.2.20 and `syncbox.lab` what they are for.
+
+## What to improve
+
+- **Fix the cause.** The search page puts text straight into its SQL. The login
+  page already uses placeholders, and the search page should too.
+- **Store passwords as salted hashes,** so that a stolen table is worth less.
+- **Close the gaps in detection.** Three of the six suspicious activities set
+  off no rule: slow password guessing, irregular beacons and small amounts of
+  data in DNS. [failures.md](failures.md) explains each one.
+- **Use Zeek's estimate of whether an SSH login worked.** No rule uses it yet.
+- **Limit what the web server's database account may read,** so that the search
+  page cannot reach the user table.
