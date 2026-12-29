@@ -6,7 +6,10 @@ to the end of the window, so that slow behaviour is visible too.
 
 No feature is an address, a name, a clock time, a session id or a port number.
 A model given those could learn which machine attacked in this lab, and not what
-an attack looks like. docs/ml/features.md gives the reason for each feature.
+an attack looks like. Message sizes are left out too: every beacon in this lab
+has the same size, which says more about the lab than about beacons.
+
+docs/ml/features.md gives the reason for each feature.
 """
 
 from collections import defaultdict
@@ -39,10 +42,6 @@ FEATURES = [
     "average_gap_5m",
     "gap_unevenness_5m",
 ]
-
-# Measured, but never given to a detector: it only separates attacks because of
-# how this lab was built. See docs/ml/features.md.
-LEFT_OUT = ["posted_bytes"]
 
 
 def share(part, whole):
@@ -126,7 +125,6 @@ def describe(minute, trailing):
         "dns_characters_5m": sum(map(len, {subdomain(r.get("query", "")) for r in before["dns"]})),
         "average_gap_5m": gap,
         "gap_unevenness_5m": unevenness,
-        "posted_bytes": max((r.get("request_body_len", 0) for r in now["http"]), default=0),
     }
 
 

@@ -1,6 +1,6 @@
 import pytest
 
-from ml.features import FEATURES, LEFT_OUT, feature_rows, gaps
+from ml.features import FEATURES, feature_rows, gaps
 
 CLIENT, SHOP, DNS = "10.0.0.100", "10.0.0.10", "10.0.0.53"
 
@@ -12,9 +12,9 @@ def conn(time, port=80, state="SF", destination=SHOP, client=CLIENT):
     }  # fmt: skip
 
 
-def http(time, uri, status=200, body=0):
+def http(time, uri, status=200):
     return conn(time) | {
-        "log": "http", "uri": uri, "status_code": status, "request_body_len": body
+        "log": "http", "uri": uri, "status_code": status
     }  # fmt: skip
 
 
@@ -24,7 +24,7 @@ def only_row(records):
 
 
 def test_every_row_has_exactly_the_listed_features():
-    assert list(only_row([conn(0)])) == FEATURES + LEFT_OUT
+    assert list(only_row([conn(0)])) == FEATURES
 
 
 def test_scan_shows_many_ports_and_refusals():
@@ -45,12 +45,11 @@ def test_pairs_do_not_mix():
 
 
 def test_web_features():
-    row = only_row([http(0, "/search?q=x%27+OR+1", body=9), http(1, "/a", 404), http(2, "/a", 404)])
+    row = only_row([http(0, "/search?q=x%27+OR+1"), http(1, "/a", 404), http(2, "/a", 404)])
     assert row["web_requests"] == 3
     assert row["missing_page_share"] == row["different_page_share"] == pytest.approx(2 / 3)
     assert row["longest_search"] == len("x' OR 1")
     assert row["symbol_share"] == pytest.approx(1 / 7)
-    assert row["posted_bytes"] == 9
 
 
 def test_dns_features_count_each_name_once():
