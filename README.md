@@ -20,10 +20,10 @@ and nothing new.
 
 ## How it fits together
 
-![Normal users and attacks reach the lab's servers inside a sealed network. The
-captured packets go to Suricata and Zeek, which give alerts from rules and
-features for the models. Both are scored in the same way against the answer
-key.](docs/architecture.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/architecture-dark.svg">
+  <img src="docs/architecture.svg" alt="Clients and servers talk inside a sealed Docker network. The captured packets go to Suricata and Zeek. Both feed the rule alerts, and Zeek also feeds the models. Alerts and models are scored in the same way against the answer key.">
+</picture>
 
 The sensors work inside the servers' network namespace, because a container on
 a Docker network does not see traffic between other containers. The answer key
