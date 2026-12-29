@@ -148,44 +148,32 @@ for saved captures.
 
 ## What I learned
 
-1. **A supervised model beats rules on quiet versions of attacks it knows, and
-   catches nothing it does not know.** At about the same number of false alarms,
-   the random forest caught 23 of 36 quiet attacks and the rules caught 12. When
-   an attack type was left out of its training, it caught 0 of 72, and missed
-   even a scan of 300 ports in under a second. The Isolation Forest needed no
-   attack labels and caught every port scan at the equal budget, but only 4 of
-   36 quiet attacks at the rules' number of false alarms.
-   ([results](docs/results/README.md))
-2. **Keeping to a false alarm budget on new traffic is hard.** The random
-   forest's limit was set for 7.3% on the development sessions and gave 11.3% in
-   the test. Its strict limit gave 1.4% in the test and 3.5% in the full repeat.
-   If only 1 window in 10,000 were an attack, over 99% of the alerts would be
-   false for every detector. ([repeat](docs/reproduction.md))
-3. **Rules and models fail in different ways.** On loud attacks, the rules
-   alerted after 3 seconds and the random forest after 35 (median). The rules
-   also ignored a program that kept retrying three ports, which caused 21 of the
-   forest's false alarms. But they missed all quiet password guessing, page
-   discovery, beacons and DNS attacks, and could not tell a health check from a
-   beacon. The forest did better on quiet attacks, but seemed to learn narrow
-   timing: it caught slow password guessing with gaps like those in its training
-   and missed gaps outside that range. ([failures](docs/failures.md))
-4. **One missing signal can matter as much as the choice of model.** No detector
-   used Zeek's estimate of whether an SSH login worked. In the test logs it
-   separated all slow guessing from all scheduled jobs, and those jobs caused 26
-   of the forest's 72 false alarms. I have not tested a detector that uses it.
-   ([failures](docs/failures.md))
-5. **A synthetic lab leaks shortcuts that flatter a model.** Checking each
-   feature alone exposed giveaways, such as beacons that always sent 26 bytes
-   and symbols that appeared only in attack searches. After harder normal traffic
-   was added and everything was recorded again, average precision on the
-   development sessions fell from 0.92 to 0.82, though not all of that is due to
-   the harder traffic. One shortcut is still there: quiet DNS attacks always use
-   names of eight characters. ([features](docs/ml/features.md))
-6. **Careful method matters as much as the detectors.** Checking that each
-   attack really worked exposed a quiet SQL injection that was encoded twice and
-   stole nothing. Recordings also stopped too early at first, and unfinished
-   checksums made working rules look broken. Freezing the detectors before the
-   test and repeating the whole experiment made the results easier to trust.
+**A good score can hide a big weakness.** The random forest caught 31 of 36
+quiet attacks, far more than the rules. When I left an attack type out of its
+training, it caught 0 of 72. It had learned the attacks it was shown, not what
+an attack is.
+
+**Rules are easier to trust, and easy to avoid.** I can read a rule and say
+exactly why it alerted. But most quiet attacks got past mine, and a normal health
+check looks the same as a beacon to a rule that only looks at timing.
+
+**False alarms matter as much as catches.** The random forest raised 72 of them
+and the rules 22. On a real network, where attacks are rare, almost every alert
+from any of these detectors would be false.
+
+**A test can be wrong without looking wrong.** One SQL injection stole nothing,
+because its text was encoded twice, and the first check did not notice. Some
+normal traffic was so tidy that a model could cheat. Unfinished checksums made
+working rules look broken. Now I ask what a check really proves.
+
+**A small detail in code decides whether an attack works.** The search page
+pastes user text into its SQL and can be attacked. The login page uses
+placeholders and cannot.
+
+**What I would do next.** I would use Zeek's estimate of whether an SSH login
+worked, which no detector here uses. I would also vary the length of the names
+in the quiet DNS attack, and test the same detectors on public traffic that I
+did not create.
 
 ## Licence
 
