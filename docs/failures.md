@@ -91,3 +91,29 @@ beacon, but the rule already flags innocent programs at 10% (see false alarms
 **The random forest caught it late.** Its scores were 0.53, 0.53, 0.17 and
 0.67, so only the fourth minute passed the threshold of 0.56. It missed two of
 the six beacons like this.
+
+### 4. A fast port scan, missed by a model that had never seen one
+
+Session `test-01`. The attacker tries 300 ports in a moment.
+
+```
+time          client       server      port  result
+1798515664.2  10.77.2.121  10.77.2.10  667   refused
+1798515664.2  10.77.2.121  10.77.2.10  312   refused
+1798515664.2  10.77.2.121  10.77.2.10  606   refused
+1798515664.2  10.77.2.121  10.77.2.10  699   refused
+... 296 more
+```
+
+Both port scan rules alerted. The random forest that trained with port scans
+scored this minute 0.97. The one that trained without them scored it 0.35, far
+below its threshold of 0.61.
+
+**Why.** A random forest learns what separates the attacks it was shown from
+normal traffic. It has no idea of "unusual". Hundreds of refused ports mean
+nothing to it if no training attack looked like that. The same happened with
+all 72 attacks in this check: none was caught when its type was left out.
+
+**What could help.** The Isolation Forest, which trains only on normal
+traffic, caught every port scan at the equal budget. The rules needed no
+training examples either, but a person had to think of the attack first.
