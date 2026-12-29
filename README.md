@@ -20,28 +20,10 @@ and nothing new.
 
 ## How it fits together
 
-```mermaid
-flowchart LR
-  subgraph sealed["Sealed Docker network, no route out"]
-    clients["Clients: normal users and attacks,<br/>same image, random addresses"]
-    subgraph shared["One shared network namespace"]
-      servers["Shop, SSH, DNS and collector"]
-      capture["Capture"]
-    end
-    clients --> servers
-    servers -.-> capture
-  end
-  capture --> pcap["Saved packets"]
-  pcap --> suricata["Suricata"]
-  pcap --> zeek["Zeek"]
-  suricata --> rules["Alerts from rules"]
-  zeek --> rules
-  zeek --> features["Features per pair of computers per minute"]
-  features --> models["Baseline, Isolation Forest, random forest"]
-  rules --> score["Same scoring for all"]
-  models --> score
-  labels["Answer key"] --> score
-```
+![Normal users and attacks reach the lab's servers inside a sealed network. The
+captured packets go to Suricata and Zeek, which give alerts from rules and
+features for the models. Both are scored in the same way against the answer
+key.](docs/architecture.svg)
 
 The sensors work inside the servers' network namespace, because a container on
 a Docker network does not see traffic between other containers. The answer key

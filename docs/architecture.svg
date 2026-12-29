@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 720" role="img" aria-labelledby="title">
+  <title id="title">How the lab, the detectors and the scoring fit together</title>
+  <style>
+    text { font-family: "Segoe UI", Helvetica, Arial, sans-serif; font-size: 17px; fill: #1f2328; }
+    .t, .st { text-anchor: middle; }
+    .st, .h { font-weight: 600; }
+    .st { fill: #ffffff; }
+    .b { fill: #ffffff; stroke: #59636e; stroke-width: 1.5; }
+    .net { fill: #eef4fc; stroke: #0969da; stroke-width: 1.5; }
+    .ns { fill: #dceafb; stroke: #0969da; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .score { fill: #0a53a8; }
+    .l { fill: none; stroke: #59636e; stroke-width: 2; marker-end: url(#arrow); }
+    .d { stroke-dasharray: 6 5; }
+  </style>
+  <defs>
+    <marker id="arrow" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="5" refY="6" orient="auto">
+      <path d="M0 0L11 6L0 12z" fill="#59636e"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="858" height="718" rx="14" fill="#ffffff" stroke="#d1d9e0"/>
+  <rect class="net" x="20" y="20" width="820" height="180" rx="12"/>
+  <text class="h" x="40" y="48">Sealed Docker network, no route out</text>
+  <rect class="ns" x="340" y="62" width="480" height="122" rx="10"/>
+  <text class="h" x="360" y="88">One shared network namespace</text>
+  <rect class="b" x="40" y="85" width="250" height="94" rx="8"/>
+  <text class="t" x="165" y="116">Normal users and attacks,</text>
+  <text class="t" x="165" y="138">from the same image,</text>
+  <text class="t" x="165" y="160">at random addresses</text>
+  <rect class="b" x="360" y="102" width="250" height="66" rx="8"/>
+  <text class="t" x="485" y="130">Shop, SSH,</text>
+  <text class="t" x="485" y="152">DNS and collector</text>
+  <rect class="b" x="680" y="102" width="120" height="66" rx="8"/>
+  <text class="t" x="740" y="141">Capture</text>
+  <path class="l" d="M290 135H354"/>
+  <path class="l d" d="M610 135H674"/>
+  <path class="l" d="M740 168V255H521"/>
+  <rect class="b" x="345" y="230" width="170" height="50" rx="8"/>
+  <text class="t" x="430" y="261">Saved packets</text>
+  <path class="l" d="M430 280V302H200V319"/>
+  <path class="l" d="M430 280V302H660V319"/>
+  <rect class="b" x="110" y="325" width="180" height="50" rx="8"/>
+  <text class="t" x="200" y="356">Suricata</text>
+  <rect class="b" x="570" y="325" width="180" height="50" rx="8"/>
+  <text class="t" x="660" y="356">Zeek</text>
+  <path class="l" d="M200 375V419"/>
+  <path class="l" d="M660 375V419"/>
+  <path class="l" d="M570 350H430V455H316"/>
+  <rect class="b" x="90" y="425" width="220" height="60" rx="8"/>
+  <text class="t" x="200" y="461">Alerts from rules</text>
+  <rect class="b" x="530" y="425" width="260" height="60" rx="8"/>
+  <text class="t" x="660" y="450">Features per pair of</text>
+  <text class="t" x="660" y="472">computers per minute</text>
+  <path class="l" d="M660 485V519"/>
+  <rect class="b" x="530" y="525" width="260" height="60" rx="8"/>
+  <text class="t" x="660" y="550">Baseline, Isolation Forest,</text>
+  <text class="t" x="660" y="572">random forest</text>
+  <rect class="b" x="345" y="525" width="170" height="60" rx="8"/>
+  <text class="t" x="430" y="561">Answer key</text>
+  <path class="l" d="M430 585V629"/>
+  <path class="l" d="M200 485V665H309"/>
+  <path class="l" d="M660 585V665H551"/>
+  <rect class="score" x="315" y="635" width="230" height="60" rx="8"/>
+  <text class="st" x="430" y="671">Same scoring for all</text>
+</svg>
