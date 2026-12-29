@@ -1,8 +1,8 @@
 # network-detection-lab
 
-**On the same traffic, how do detection rules I can read compare with a machine
-learning detector, at the same false alarm budget, and where does each one
-fail?**
+**How do human-readable detection rules compare with machine learning when both
+analyse the same network traffic under the same false alarm budget, and where
+does each approach fail?**
 
 The rules caught all 36 loud attacks and 12 of 36 quiet ones, and a random
 forest set to about the same number of false alarms caught 34 and 23. At the
