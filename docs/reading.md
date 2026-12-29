@@ -43,3 +43,24 @@ Security", USENIX Security Symposium, 2022.
 
 **Used here:** [pitfalls.md](pitfalls.md) goes through all ten. The case study
 is also why the project has a simple baseline.
+
+## Axelsson, 2000
+
+Stefan Axelsson, "The Base-Rate Fallacy and the Difficulty of Intrusion
+Detection", ACM Transactions on Information and System Security, volume 3,
+number 3, pages 186 to 205, 2000.
+[PDF](https://www.profsandhu.com/cs6393_s20/p186-axelsson.pdf)
+
+1. Attacks are rare, so even a small false alarm rate can produce far more
+   false alarms than real ones.
+2. His example is a small site with one or two attacks a day, so that about 2
+   in 100,000 events belong to an attack.
+3. With perfect detection and a false alarm rate of 1 in 100,000, only about
+   66% of the alarms would be real.
+4. At a false alarm rate of 1 in 1,000, that falls to about 2%.
+5. He concludes that the false alarm rate, not the detection rate, is what
+   limits an intrusion detection system.
+
+**Used here:** the [results](results/README.md) include the same calculation
+for attacks in 1 of 10,000 windows, and every comparison is made at a stated
+number of false alarms.
