@@ -36,6 +36,11 @@ STRICT = 0.01  # the second budget: one normal window in a hundred
 SUSPICIOUS = 0.95  # a single feature this good is worth a closer look
 
 
+def never_seen(activity):
+    """The name of the random forest that was trained without this attack type."""
+    return f"Random forest without {activity}"
+
+
 def matrix(rows):
     return np.array([[row[name] for name in FEATURES] for row in rows])
 
@@ -133,7 +138,18 @@ def markdown(header, lines):
     return "\n".join("| " + " | ".join(map(str, line)) + " |" for line in parts)
 
 
-def report(rows, chosen, budgets, thresholds):
+def scores_without_each_attack(rows, settings):
+    """Score the rows with random forests that never saw one attack type."""
+    activities = sorted({activity for activity, _ in attack_kinds(rows)})
+    build = CANDIDATES["Random forest"][0]
+    scores = Parallel(JOBS)(
+        delayed(out_of_session_scores)(build, settings, rows, hide=activity)
+        for activity in activities
+    )
+    return dict(zip(activities, scores, strict=True))
+
+
+def report(rows, chosen, budgets, thresholds, without):
     normal = np.array([row["side"] == "normal" for row in rows])
     by_rules = np.array([bool(row["rules"]) for row in rows])
     kinds = attack_kinds(rows)
@@ -147,20 +163,13 @@ def report(rows, chosen, budgets, thresholds):
         counts = [caught(rows, a, *kind) for a in alarms.values()]
         main.append([f"{kind[0]} ({kind[1]})", *(f"{hit} of {all_}" for hit, all_ in counts)])
 
-    build = CANDIDATES["Random forest"][0]
-    settings = chosen["Random forest"]["settings"]
-    activities = sorted({kind[0] for kind in kinds})
-    without = Parallel(JOBS)(
-        delayed(out_of_session_scores)(build, settings, rows, hide=activity)
-        for activity in activities
-    )
     unseen = []
-    for activity, scores in zip(activities, without, strict=True):
+    for activity, scores in without.items():
         for version in ("loud", "quiet"):
             line = [f"{activity} ({version})"]
             for budget in budgets:
                 known = alarms[f"Random forest, {budget} budget"]
-                flagged = scores > threshold_for(scores[normal], budgets[budget])
+                flagged = scores > thresholds[never_seen(activity)][budget]
                 line += [
                     "{} of {}".format(*caught(rows, a, activity, version)) for a in (known, flagged)
                 ]
@@ -228,6 +237,12 @@ def freeze(rows, chosen, budgets, thresholds, table):
         name: CANDIDATES[name][0](**found["settings"]).fit(matrix(rows), is_attack)
         for name, found in chosen.items()
     }
+    build, _ = CANDIDATES["Random forest"]
+    for activity in sorted({activity for activity, _ in attack_kinds(rows)}):
+        others = [row for row in rows if row["side"] == "normal" or row["activity"] != activity]
+        detectors[never_seen(activity)] = build(**chosen["Random forest"]["settings"]).fit(
+            matrix(others), np.array([row["side"] == "attack" for row in others])
+        )
     FROZEN.mkdir(parents=True, exist_ok=True)
     joblib.dump(detectors, FROZEN / "detectors.joblib", compress=3)
     facts = {
@@ -271,11 +286,14 @@ def main(argv=None):
     budgets = {"equal": float(by_rules[normal].mean()), "strict": STRICT}
 
     chosen = choose_settings(rows)
+    without = scores_without_each_attack(rows, chosen["Random forest"]["settings"])
+    all_scores = {name: found["scores"] for name, found in chosen.items()}
+    all_scores |= {never_seen(activity): scores for activity, scores in without.items()}
     thresholds = {
-        name: {b: threshold_for(found["scores"][normal], share) for b, share in budgets.items()}
-        for name, found in chosen.items()
+        name: {b: threshold_for(scores[normal], share) for b, share in budgets.items()}
+        for name, scores in all_scores.items()
     }
-    text = report(rows, chosen, budgets, thresholds)
+    text = report(rows, chosen, budgets, thresholds, without)
     print(text)
     if args.freeze:
         freeze(rows, chosen, budgets, thresholds, table)
