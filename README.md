@@ -82,6 +82,8 @@ the rules and 72% to 97% for the random forest at its own limit.
 
 - [All results](docs/results/README.md), with intervals, precision and recall,
   time to the first alert, and what happens when attacks are rare
+- A [full repeat](docs/reproduction.md) of the experiment, which gave nearly the
+  same numbers
 - The [web report](docs/index.html): download it and open it in a browser
 - [ATT&CK coverage](docs/attack-coverage.md), including what is not covered
 - An [incident report](docs/incident-report.md) written from one test session
