@@ -1,4 +1,4 @@
-.PHONY: help demo sessions verify tune table train freeze evaluate samples images test test-unit test-rules test-lab lint clean
+.PHONY: help demo sessions verify tune table train freeze test-sessions test-table evaluate reproduce samples images test test-unit test-rules test-lab lint clean
 
 help:
 	@echo "make demo       run one short session with live Suricata and Zeek"
@@ -10,7 +10,10 @@ help:
 	@echo "make table      save the development windows in one small table"
 	@echo "make train      show how the learning detectors do on that table"
 	@echo "make freeze     train them for good and save them, before the test"
+	@echo "make test-sessions  create the test sessions (long: 15 min each)"
+	@echo "make test-table     save the test windows and the rules' alerts in a table"
 	@echo "make evaluate   score the frozen detectors on the test sessions"
+	@echo "make reproduce  repeat the whole experiment in out/reproduce (about 3 hours)"
 	@echo "make samples    cut the rule tests' small captures from those sessions"
 	@echo "make lint       check code style"
 	@echo "make sessions   create the development sessions (long: 15 min each)"
@@ -38,8 +41,21 @@ train: .venv
 freeze: .venv
 	.venv/bin/python -m ml.train --freeze
 
+test-sessions: .venv
+	.venv/bin/python -m lab.make_sessions --stage test --count 24 --duration 900 --jobs 4
+
+test-table: .venv
+	.venv/bin/python -m evaluation.table --stage test
+
 evaluate: .venv
 	.venv/bin/python -m evaluation.evaluate
+
+# Works in a copy, so the published detectors and results are never replaced.
+# Run it again to carry on after an interruption.
+reproduce:
+	test -d out/reproduce || git clone --quiet . out/reproduce
+	$(MAKE) -C out/reproduce sessions table freeze test-sessions test-table evaluate
+	@echo "Compare out/reproduce/docs/results/README.md with docs/results/README.md"
 
 samples: .venv
 	.venv/bin/python -m tests.cut_samples
