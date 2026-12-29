@@ -27,7 +27,7 @@ first gives the unevenness. A perfect timer has 0.
 
 - Anything else that runs on a timer: health checks, update checks, a page that
   refreshes itself. In the development sessions every health check set it off.
-- A visitor whose clicks happen to be evenly spaced
+- A visitor or a program whose requests happen to be evenly spaced
 
 `development-results.md` has the counts. Timing alone cannot tell a beacon from
 a health check. On a real network, an analyst would keep a list of known health
