@@ -26,7 +26,7 @@ RUNTIME = {
     "web-beacon": (260, 400),  # quiet: 8 beats x up to 45 s with jitter
     "dns-exfil": (30, 180),  # quiet: 6 queries x up to 25 s
 }
-NORMAL_RUNTIME = 380  # the longest: a health check, 12 beats x 30 s, or telemetry, 8 x 45 s
+NORMAL_RUNTIME = 380  # the longest: a health check, 12 beats x 30 s, or 9 slow checks x 40 s
 
 # Ports to look for when checking an episode is really in the pcap. An empty
 # list means "any port": a port scan touches hundreds, so it is matched on the
@@ -40,6 +40,8 @@ PORTS = {
     "dns-exfil": [53],
     "cdn-names": [53],
     "ssh-login": [22],
+    "ssh-job": [22],
+    "database-retry": [],
 }
 
 # The last part of the server's address. Anything not listed goes to the shop, 10.

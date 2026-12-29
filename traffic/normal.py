@@ -10,13 +10,24 @@ record.
 """
 
 import string
+from urllib.parse import quote_plus
 
 from traffic import wire
 
 PAGES = ["/", "/login", "/files/welcome.txt", "/files/opening-hours.txt", "/files/returns.txt"]
 PRODUCT_SEARCHES = ["mug", "coffee", "desk lamp", "notebook", "roast"]
 # Real product names contain these words, so an honest search can look like an attack.
-LOOKALIKE_SEARCHES = ["union jack mug", "select roast", "union", "select coffee"]
+# Real searches also contain quotes, symbols and long phrases.
+LOOKALIKE_SEARCHES = [
+    "union jack mug",
+    "select roast",
+    "union",
+    "select coffee",
+    "men's mug",
+    "50% off (today only!)",
+    'desk lamp 12" - black/white',
+    "children's select storybooks & union jack bunting, 2nd edition",
+]
 # Services an administrator might check. None of them runs in the lab.
 ADMIN_PORTS = [21, 443, 3306, 5432, 8080]
 
@@ -62,20 +73,25 @@ def odd_search(targets, rng):
     """Searches that contain the words 'union' and 'select', but are honest."""
     count = rng.randint(3, 6)
     for _ in range(count):
-        text = rng.choice(LOOKALIKE_SEARCHES).replace(" ", "+")
+        text = quote_plus(rng.choice(LOOKALIKE_SEARCHES))
         wire.http_request(targets.web_ip, targets.web_name, f"/search?q={text}")
         wire.sleep(rng.uniform(1.0, 4.0))
     return {"searches": count}
 
 
 def cdn_names(targets, rng):
-    """Long random-looking DNS names, like those a content network uses."""
+    """Random-looking DNS names, like those a content network uses.
+
+    Some networks use long names and some use short ones, at any pace.
+    """
     count = rng.randint(5, 10)
+    shortest, longest = rng.choice([(4, 12), (20, 32), (20, 32)])
+    slowest = rng.choice([5.0, 25.0])
     alphabet = string.ascii_lowercase + string.digits
     for _ in range(count):
-        label = "".join(rng.choice(alphabet) for _ in range(rng.randint(20, 32)))
+        label = "".join(rng.choice(alphabet) for _ in range(rng.randint(shortest, longest)))
         wire.dns_query(targets.dns_ip, f"{label}.cdn.shop.lab")
-        wire.sleep(rng.uniform(1.0, 5.0))
+        wire.sleep(rng.uniform(1.0, slowest))
     return {"queries": count}
 
 
@@ -122,11 +138,51 @@ def app_telemetry(targets, rng):
     """
     count = rng.randint(5, 8)
     for number in range(count):
-        wire.http_request(
-            targets.collector_ip, targets.collector_name, "/usage", "POST", f"event={number}"
-        )
+        # The size varies, so a fixed size does not mark out normal programs.
+        body = f"event={number}&page=" + "x" * rng.randint(0, 40)
+        wire.http_request(targets.collector_ip, targets.collector_name, "/usage", "POST", body)
         wire.sleep(rng.uniform(3.0, 45.0))
     return {"reports": count}
+
+
+def ssh_job(targets, rng):
+    """A scheduled job that logs in over SSH again and again, with the right password.
+
+    From outside it looks like slow password guessing.
+    """
+    runs = rng.randint(5, 6)
+    gap = rng.uniform(25.0, 55.0)
+    for _ in range(runs):
+        wire.ssh_login_fails(targets.web_ip, "student", "sunshine1")
+        wire.sleep(gap)
+    return {"runs": runs}
+
+
+def feed_reader(targets, rng):
+    """A news reader that keeps asking for a page that has moved.
+
+    It gets "not found" at a slow pace, like slow hidden page discovery.
+    """
+    checks = rng.randint(6, 9)
+    for _ in range(checks):
+        path = rng.choice(["/files/news.xml", "/files/news.xml", "/files/offers.xml", "/"])
+        wire.http_request(targets.web_ip, targets.web_name, path)
+        wire.sleep(rng.uniform(15.0, 40.0))
+    return {"checks": checks}
+
+
+def database_retry(targets, rng):
+    """A program that keeps trying to reach databases that are switched off.
+
+    Its connections are refused at a slow pace, like a slow port scan.
+    """
+    ports = rng.sample([3306, 5432, 6379, 27017], rng.randint(1, 3))
+    tries = rng.randint(6, 9)
+    gap = rng.uniform(15.0, 40.0)
+    for number in range(tries):
+        wire.port_is_open(targets.web_ip, ports[number % len(ports)])
+        wire.sleep(gap)
+    return {"tries": tries, "ports": len(ports)}
 
 
 ACTIVITIES = {
@@ -139,4 +195,7 @@ ACTIVITIES = {
     "admin-sweep": admin_sweep,
     "ssh-login": ssh_login,
     "app-telemetry": app_telemetry,
+    "ssh-job": ssh_job,
+    "feed-reader": feed_reader,
+    "database-retry": database_retry,
 }

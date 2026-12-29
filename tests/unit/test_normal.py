@@ -66,3 +66,39 @@ def test_every_attacked_service_also_has_normal_users(no_network):
     for name in normal.ACTIVITIES:
         normal.ACTIVITIES[name](Targets(), random.Random(1))
     assert set(no_network) == LAB_ADDRESSES
+
+
+def everything_sent(monkeypatch, name, seeds):
+    """Run an activity many times and return the arguments of each network action."""
+    sent = []
+    for action in ("http_request", "dns_query", "port_is_open", "ssh_login_fails"):
+        monkeypatch.setattr(wire, action, lambda *a, **k: sent.append(a) or (200, 1))
+    for seed in range(seeds):
+        normal.ACTIVITIES[name](Targets(), random.Random(seed))
+    return sent
+
+
+def test_some_honest_searches_contain_quotes_and_are_long(monkeypatch):
+    searches = [args[2] for args in everything_sent(monkeypatch, "odd-search", 20)]
+    assert any("%27" in path for path in searches)
+    assert max(map(len, searches)) > 60
+
+
+def test_content_network_names_are_sometimes_short(monkeypatch):
+    lengths = [len(args[1].split(".")[0]) for args in everything_sent(monkeypatch, "cdn-names", 20)]
+    assert min(lengths) <= 8 and max(lengths) >= 30
+
+
+def test_telemetry_sizes_vary_around_the_size_of_a_beacon(monkeypatch):
+    sizes = [len(args[4]) for args in everything_sent(monkeypatch, "app-telemetry", 20)]
+    assert min(sizes) < 26 < max(sizes)
+
+
+def test_database_retry_never_tries_enough_ports_to_be_a_scan(monkeypatch):
+    for _ in range(20):
+        ports = {args[1] for args in everything_sent(monkeypatch, "database-retry", 1)}
+        assert 1 <= len(ports) <= 3
+
+
+def test_scheduled_ssh_job_always_has_the_right_password(monkeypatch):
+    assert {args[2] for args in everything_sent(monkeypatch, "ssh-job", 5)} == {"sunshine1"}
