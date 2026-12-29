@@ -125,6 +125,14 @@ def highest_rate_not_ruled_out(windows):
     return 3 / windows
 
 
+def lowest_likely_share(caught, whole, z=1.96):
+    """The lower end of the 95% Wilson interval for "caught out of whole"."""
+    share = caught / whole
+    middle = share + z * z / (2 * whole)
+    spread = z * np.sqrt(share * (1 - share) / whole + z * z / (4 * whole * whole))
+    return (middle - spread) / (1 + z * z / whole)
+
+
 def threshold_for_alarms(scores, normal, alarms):
     """Return the threshold at which at most this many normal windows are flagged."""
     highest_first = np.sort(scores[normal])[::-1]

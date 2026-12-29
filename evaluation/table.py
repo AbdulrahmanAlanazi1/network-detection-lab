@@ -27,7 +27,7 @@ ABOUT = [
     "session_seconds",
     "pair",
     "window",
-    "side",  # attack, normal or left out
+    "side",  # attack, normal, after or lookup, see evaluation/windows.py
     "activity",  # what the client was doing
     "version",  # loud or quiet, for attacks
     "episode",
@@ -118,7 +118,8 @@ def main(argv=None):
     path = TABLES / f"{args.stage}.csv"
     save(rows, path)
     count = {
-        side: sum(r["side"] == side for r in rows) for side in ("attack", "normal", "left out")
+        side: sum(r["side"] == side for r in rows)
+        for side in ("attack", "normal", "after", "lookup")
     }
     print(f"{path.relative_to(ROOT)}: {len(rows)} units from {len(folders)} sessions, {count}")
     return 0

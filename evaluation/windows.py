@@ -11,6 +11,7 @@ from collections import defaultdict
 
 WINDOW = 60  # seconds
 AFTER_ATTACK = 300  # trailing features remember five minutes
+SCORED = ("attack", "normal")
 
 
 def pair_of(one, other):
@@ -46,10 +47,12 @@ def truth(units, labels, start):
 
     attack    the pair's attack was running during the window
     normal    nothing but normal use
-    left out  in the five minutes after the pair's attack, when trailing
-              features still remember it, or other traffic of an attacking
-              client, such as looking up the shop's name, which is neither
-              clearly attack nor normal use
+    after     in the five minutes after the pair's attack, when trailing
+              features still remember it
+    lookup    other traffic of an attacking client, such as looking up the
+              shop's name, which is neither clearly attack nor normal use
+
+    Only attack and normal are scored.
     """
     by_pair = defaultdict(list)
     attackers = {}
@@ -76,11 +79,11 @@ def truth(units, labels, start):
                 and low <= label["end_epoch"] + AFTER_ATTACK
                 and high > label["end_epoch"]
             ):
-                side, found = "left out", label
+                side, found = "after", label
         if not by_pair[pair]:
             attacker = attackers.get(pair[0]) or attackers.get(pair[1])
             if attacker:
-                side, found = "left out", attacker
+                side, found = "lookup", attacker
         result[unit] = (side, found)
     return result
 

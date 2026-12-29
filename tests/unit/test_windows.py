@@ -31,13 +31,13 @@ def test_attack_windows_overlap_the_attack():
         0: "normal",
         1: "attack",
         2: "attack",
-        3: "left out",
+        3: "after",
     }
 
 
 def test_five_minutes_after_an_attack_are_left_out_and_then_it_is_normal_again():
     records = [record(t) for t in (0, 350, 430)]
-    assert sides(records, [label("attack", 0, 50)]) == {0: "attack", 5: "left out", 7: "normal"}
+    assert sides(records, [label("attack", 0, 50)]) == {0: "attack", 5: "after", 7: "normal"}
 
 
 def test_other_pairs_of_normal_clients_are_not_affected_by_an_attack():
@@ -51,7 +51,7 @@ def test_a_name_lookup_by_an_attacker_is_left_out():
     records = [record(0), record(0, CLIENT, DNS)]
     found = truth(active_windows(records), [label("attack", 0, 50)], START)
     assert found[((SHOP, CLIENT), 0)][0] == "attack"
-    assert found[((CLIENT, DNS), 0)][0] == "left out"
+    assert found[((CLIENT, DNS), 0)][0] == "lookup"
 
 
 def test_an_alert_about_the_answer_belongs_to_the_same_pair():

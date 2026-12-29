@@ -30,8 +30,8 @@ def test_episodes_need_one_flag_and_keep_the_earliest_time():
     assert scoring.median_delays(model) == {"loud": 120.0}
 
 
-def test_left_out_windows_are_never_false_alarms():
-    rows = [row(), row(side="left out"), row(side="attack")]
+def test_windows_after_an_attack_are_never_false_alarms():
+    rows = [row(), row(side="after"), row(side="attack")]
     assert scoring.false_alarm_sources(rows, [True, True, True]) == {"browse": 1}
 
 
@@ -69,3 +69,8 @@ def test_threshold_allows_exactly_the_alarms_it_may():
     normal = np.array([True, True, True, False])
     assert (scores[normal] > scoring.threshold_for_alarms(scores, normal, 1)).sum() == 1
     assert (scores[normal] > scoring.threshold_for_alarms(scores, normal, 3)).sum() == 3
+
+
+def test_six_out_of_six_still_leaves_a_lot_of_doubt():
+    assert scoring.lowest_likely_share(6, 6) == pytest.approx(0.61, abs=0.005)
+    assert scoring.lowest_likely_share(3, 6) == pytest.approx(0.19, abs=0.005)

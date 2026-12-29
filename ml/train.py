@@ -24,6 +24,7 @@ from sklearn.model_selection import GroupKFold, StratifiedGroupKFold, cross_val_
 from sklearn.tree import DecisionTreeClassifier
 
 from evaluation.table import TABLES, load
+from evaluation.windows import SCORED
 from lab.stack import ROOT
 from ml.detectors import CANDIDATES
 from ml.features import FEATURES
@@ -280,7 +281,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     table = TABLES / "dev.csv"
-    rows = [row for row in load(table) if row["side"] != "left out"]
+    rows = [row for row in load(table) if row["side"] in SCORED]
     normal = np.array([row["side"] == "normal" for row in rows])
     by_rules = np.array([bool(row["rules"]) for row in rows])
     budgets = {"equal": float(by_rules[normal].mean()), "strict": STRICT}
