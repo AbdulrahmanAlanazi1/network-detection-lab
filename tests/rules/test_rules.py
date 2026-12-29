@@ -34,9 +34,12 @@ MUST_ALERT = [
 MUST_STAY_SILENT = [
     (PORT_SCAN, "admin-sweep"),
     (SLOW_SCAN, "admin-sweep"),
+    (SLOW_SCAN, "database-retry"),
     (SSH_GUESSING, "ssh-login"),
+    (SSH_GUESSING, "ssh-job"),
     (SQL_INJECTION, "odd-search"),
     (PAGE_DISCOVERY, "polite-crawler"),
+    (PAGE_DISCOVERY, "feed-reader"),
     (BEACON, "app-telemetry"),
     (DNS_VOLUME, "cdn-names"),
 ]

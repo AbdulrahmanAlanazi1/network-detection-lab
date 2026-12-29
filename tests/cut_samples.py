@@ -23,6 +23,7 @@ ATTACKS = [
 ]  # fmt: skip
 LOOKALIKES = [
     "admin-sweep", "ssh-login", "odd-search", "polite-crawler", "app-telemetry", "cdn-names",
+    "database-retry", "ssh-job", "feed-reader",
 ]  # fmt: skip
 
 
