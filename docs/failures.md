@@ -142,3 +142,26 @@ Health checks caused 20 of the rules' 22 false alarms.
 **What could help.** On a real network, someone would add the known monitoring
 server to an allow list. The rules here may not do that, because naming a lab
 address would be a giveaway.
+
+### 2. A news reader happens to be regular
+
+Session `test-09`. A program checks for news with varying gaps. Some of its
+pages have moved, so it gets 404 replies.
+
+```
+time          client        server       request                gap
+1798517180.1  10.77.10.216  10.77.10.10  GET /
+1798517212.7  10.77.10.216  10.77.10.10  GET /files/news.xml    32.6
+1798517241.1  10.77.10.216  10.77.10.10  GET /files/news.xml    28.4
+1798517273.0  10.77.10.216  10.77.10.10  GET /                  31.8
+1798517302.0  10.77.10.216  10.77.10.10  GET /files/news.xml    29.1
+1798517325.0  10.77.10.216  10.77.10.10  GET /                  23.0
+1798517355.7  10.77.10.216  10.77.10.10  GET /files/offers.xml  30.7   <- alert
+```
+
+**Why.** The gaps vary, but these six differ from their average by only 8.3%,
+which is under the limit of 10%. With only six gaps, chance can make a random
+pattern look regular.
+
+**What could help.** Waiting for more gaps would make this rarer, but it would
+also delay the alert for a real beacon.
