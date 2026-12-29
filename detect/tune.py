@@ -18,7 +18,7 @@ from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from detect.sensors import RULES, all_alerts, zeek_records
+from detect.sensors import all_alerts, zeek_records
 from lab.stack import ROOT
 
 REPORT = ROOT / "docs" / "detections" / "development-results.md"
@@ -32,10 +32,6 @@ RULE_NAMES = {
     "1000004": "Page discovery",
     "LabBeacon::Regular_Requests": "Beacon",
     "LabDNS::High_Volume": "DNS volume",
-}
-TODO_FILES = {
-    "1000003": RULES / "suricata" / "web-sqli.rules",
-    "LabBeacon::Regular_Requests": RULES / "zeek" / "beacon.zeek",
 }
 FAILED = {"REJ", "S0"}  # Zeek's names for a refused and an unanswered connection
 
@@ -164,10 +160,6 @@ def report(folders):
         counts = [sum(rule in e[3] for e in mine) for rule in RULE_NAMES]
         fired.append([name, side, run[name], *(count or "" for count in counts)])
 
-    unwritten = [
-        RULE_NAMES[rule] for rule, path in TODO_FILES.items() if "TODO(me)" in path.read_text()
-    ]
-    note = f"\nNot written yet, so always empty: {', '.join(unwritten)}.\n" if unwritten else ""
     return f"""# Results on the development sessions
 
 Written by `python3 -m detect.tune --write` from {len(folders)} development sessions. These
@@ -181,7 +173,7 @@ test. The fair test uses new sessions.
 ## How many episodes made each rule alert
 
 {table(["Episode", "Kind", "Run", *RULE_NAMES.values()], fired)}
-{note}
+
 Alerts that belong to no episode: {sum(unowned for _, unowned in results)}.
 """
 
