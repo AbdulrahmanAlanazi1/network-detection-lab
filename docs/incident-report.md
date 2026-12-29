@@ -26,3 +26,18 @@ alerts. The other three were found only by reading the logs.
 
 Nothing in the logs shows that the stolen passwords were used before the
 recording ended. Whether the six computers belong to one attacker is not known.
+
+## Timeline
+
+All times are UTC. "Alert" means a rule raised it at the time. "Review" means it
+was found afterwards in the logs.
+
+| Time | Source | What happened | Found by |
+|---|---|---|---|
+| 03:34:51 to 03:37:53 | 10.77.2.228 | Eight `POST /beacon` requests of 26 bytes each to 10.77.2.20, 17 to 35 seconds apart | Review |
+| 03:37:04 to 03:41:43 | 10.77.2.233 | Six SSH connections to the shop, one every 56 seconds. Zeek does not mark any login as successful. | Review |
+| 03:37:33 | 10.77.2.202 | Alert for regular web requests. Judged a false alarm, see below. | Alert |
+| 03:38:12 to 03:39:54 | 10.77.2.197 | Lookups of six random names under `syncbox.lab`, one every 20 seconds | Review |
+| 03:40:18 | 10.77.2.234 | Four SQL injection requests. The last one returns names and passwords. | Alert |
+| 03:41:04 | 10.77.2.121 | 300 connections to different ports in 6 milliseconds, all refused | Alert |
+| 03:47:12 | 10.77.2.136 | 27 page names tried in 19 milliseconds. 26 do not exist, `/login` does. | Alert |
