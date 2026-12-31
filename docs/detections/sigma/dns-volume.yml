@@ -1,0 +1,23 @@
+title: High Unique DNS Subdomain Volume
+id: 6d9a1c34-8f0b-4e11-9a21-0f1b2c3d4e06
+status: experimental
+description: Alerts on Zeek LabDNS notices raised when a host queries many unique subdomain characters under one parent domain within five minutes.
+author: Abdulrahman Alanazi
+date: 2026-12-31
+references:
+  - https://attack.mitre.org/techniques/T1048/003/
+logsource:
+  product: zeek
+  service: notice
+detection:
+  selection:
+    note: LabDNS::High_Volume
+  condition: selection
+falsepositives:
+  - Content delivery networks generating unique per-asset hostnames
+  - DNS-based anti-spam or threat intelligence lookups
+level: medium
+tags:
+  - attack.exfiltration
+  - attack.t1048.003
+  - attack.t1071.004

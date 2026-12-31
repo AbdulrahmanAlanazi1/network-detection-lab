@@ -1,0 +1,25 @@
+title: Repeated Unauthenticated SSH Sessions
+id: 6d9a1c34-8f0b-4e11-9a21-0f1b2c3d4e02
+status: experimental
+description: Detects fast or slow SSH password guessing by counting SSH sessions where Zeek did not observe a successful authentication.
+author: Abdulrahman Alanazi
+date: 2026-12-31
+references:
+  - https://attack.mitre.org/techniques/T1110/001/
+logsource:
+  product: zeek
+  service: ssh
+detection:
+  selection:
+    auth_success: false
+  missing_auth:
+    auth_success: null
+  timeframe: 10m
+  condition: (selection or missing_auth) | count() by id.orig_h, id.resp_h >= 5
+falsepositives:
+  - Users mistyping a password several times in a row
+  - Automated jobs with an expired SSH key
+level: medium
+tags:
+  - attack.credential_access
+  - attack.t1110.001

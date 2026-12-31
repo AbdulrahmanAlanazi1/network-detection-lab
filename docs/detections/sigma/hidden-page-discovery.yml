@@ -1,0 +1,23 @@
+title: Burst of HTTP 404 Responses Indicative of Page Discovery
+id: 6d9a1c34-8f0b-4e11-9a21-0f1b2c3d4e04
+status: experimental
+description: Detects a client receiving 15 or more HTTP 404 responses from the same web server within 60 seconds.
+author: Abdulrahman Alanazi
+date: 2026-12-31
+references:
+  - https://attack.mitre.org/techniques/T1595/003/
+logsource:
+  product: zeek
+  service: http
+detection:
+  selection:
+    status_code: 404
+  timeframe: 1m
+  condition: selection | count() by id.orig_h, id.resp_h >= 15
+falsepositives:
+  - Broken web crawlers or feed readers requesting moved pages
+  - Missing static assets after a broken site deployment
+level: medium
+tags:
+  - attack.reconnaissance
+  - attack.t1595.003

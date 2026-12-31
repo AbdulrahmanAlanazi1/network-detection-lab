@@ -1,0 +1,22 @@
+title: HTTP UNION SELECT SQL Injection Attempt
+id: 6d9a1c34-8f0b-4e11-9a21-0f1b2c3d4e03
+status: experimental
+description: Detects HTTP request URIs containing a single quote followed by UNION and SELECT keywords with optional SQL comment separators.
+author: Abdulrahman Alanazi
+date: 2026-12-31
+references:
+  - https://attack.mitre.org/techniques/T1190/
+logsource:
+  product: zeek
+  service: http
+detection:
+  selection:
+    uri|re: "(?i)'.*union(\\s|/\\*.*?\\*/)+select"
+  condition: selection
+falsepositives:
+  - Security scanners authorised to test web applications
+  - Technical forums or search pages accepting raw SQL snippets
+level: high
+tags:
+  - attack.initial_access
+  - attack.t1190

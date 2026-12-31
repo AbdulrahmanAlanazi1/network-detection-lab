@@ -1,0 +1,25 @@
+title: Network Port Scan via Refused Connections
+id: 6d9a1c34-8f0b-4e11-9a21-0f1b2c3d4e01
+status: experimental
+description: Detects a client generating many refused or unanswered connections across distinct destination ports on a single host.
+author: Abdulrahman Alanazi
+date: 2026-12-31
+references:
+  - https://attack.mitre.org/techniques/T1046/
+logsource:
+  product: zeek
+  service: conn
+detection:
+  selection:
+    conn_state:
+      - REJ
+      - S0
+  timeframe: 10m
+  condition: selection | count(id.resp_p) by id.orig_h, id.resp_h >= 10
+falsepositives:
+  - Misconfigured services retrying several closed ports
+  - Legitimate network health sweeps
+level: medium
+tags:
+  - attack.discovery
+  - attack.t1046

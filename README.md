@@ -74,6 +74,9 @@ the rules and 72% to 97% for the random forest at its own limit.
   (also saved in [docs/index.html](docs/index.html) for offline viewing)
 - [ATT&CK coverage](docs/attack-coverage.md), including what is not covered
 - An [incident report](docs/incident-report.md) written from one test session
+- [v2.0 follow-up study and extensions](docs/v2-experiments.md) (hybrid Rules +
+  ML detectors, calibrated models, SSH `auth_success`, Sigma rules, and ECS
+  export, keeping v1.0 frozen)
 
 ## How it was measured
 
