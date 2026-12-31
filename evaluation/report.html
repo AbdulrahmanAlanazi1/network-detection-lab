@@ -88,6 +88,19 @@ of attacks it knew and none of the attacks it had not seen.</p>
 {{unseen}}
 </tbody></table></div>
 
+<h2>Combining rules with machine learning (v2.0 follow-up)</h2>
+<p>Because rules and supervised ML fail in opposite ways, combining the frozen rules with a strict
+random forest keeps fast, explainable rule coverage while catching quiet variations of known
+attacks with far fewer false alarms than the equal-budget random forest alone.</p>
+<div class="scroll"><table class="plain">
+<thead><tr><th>Detector</th><th>Loud attacks caught</th><th>Quiet attacks caught</th><th>False alarms</th><th>When attack type is unseen</th></tr></thead>
+<tbody>
+{{hybrid}}
+</tbody></table></div>
+<p class="soft">This follow-up comparison reuses the frozen v1.0 rules and models on the same test
+sessions without retraining. See the full hybrid and calibrated-model study in
+<a href="{{code}}/blob/main/docs/results/v2-hybrids-and-models.md">v2-hybrids-and-models.md</a>.</p>
+
 <h2>Catching more means more false alarms</h2>
 <p>A model gives each minute a score, and a limit decides what becomes an alert. Each line shows
 every possible limit. Higher is better: fewer of the alerts are false. Further right means that
@@ -120,6 +133,7 @@ traffic are marked.</p>
 <h2>Read more</h2>
 <ul>
 <li><a href="{{code}}/blob/main/docs/results/README.md">All results, with intervals</a></li>
+<li><a href="{{code}}/blob/main/docs/v2-experiments.md">v2.0 follow-up study and extensions</a></li>
 <li><a href="{{code}}/blob/main/docs/failures.md">Where each detector failed, with the log lines</a></li>
 <li><a href="{{code}}/blob/main/docs/incident-report.md">Incident report written from one test session</a></li>
 <li><a href="{{code}}/blob/main/docs/attack-coverage.md">MITRE ATT&amp;CK coverage and gaps</a></li>

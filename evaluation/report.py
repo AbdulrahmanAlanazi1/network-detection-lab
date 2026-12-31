@@ -172,6 +172,67 @@ def timeline(rows, detectors):
     return "\n".join(parts)
 
 
+def hybrid_rows(rows, detectors, scores, facts):
+    """Compare standalone detectors with simple Rules OR ML hybrids."""
+    _, normal = scoring.sides(rows)
+    rule_flags = detectors["Rules"]["flags"]
+
+    def unseen_caught(budget, use_rules):
+        hits = 0
+        total = 0
+        for activity, version in attack_kinds(rows):
+            name = never_seen(activity)
+            flags = scores[name] > facts["thresholds"][name][budget]
+            if use_rules:
+                flags = flags | rule_flags
+            found = scoring.episodes(rows, {"flags": flags, "immediate": False})
+            hit, whole = scoring.tally(found, activity=activity, version=version)
+            hits += hit
+            total += whole
+        return f"{hits} of {total}"
+
+    combos = [
+        ("Rules", rule_flags, True, None),
+        (
+            "Random forest (strict)",
+            detectors["Random forest, strict"]["flags"],
+            False,
+            ("strict", False),
+        ),
+        (
+            "Random forest (equal)",
+            detectors["Random forest, equal"]["flags"],
+            False,
+            ("equal", False),
+        ),
+        (
+            "Rules OR Isolation Forest (strict)",
+            rule_flags | detectors["Isolation Forest, strict"]["flags"],
+            False,
+            None,
+        ),
+        (
+            "Rules OR Random forest (strict)",
+            rule_flags | detectors["Random forest, strict"]["flags"],
+            False,
+            ("strict", True),
+        ),
+    ]
+    lines = []
+    for name, flags, immediate, unseen_spec in combos:
+        found = scoring.episodes(rows, {"flags": flags, "immediate": immediate})
+        caught = ["{} of {}".format(*scoring.tally(found, version=v)) for v in ("loud", "quiet")]
+        alarms = int((flags & normal).sum())
+        if unseen_spec is None:
+            all_caught = scoring.tally(found)
+            unseen_text = f"{all_caught[0]} of {all_caught[1]}"
+        else:
+            unseen_text = unseen_caught(*unseen_spec)
+        head = f'<th scope="row">{escape(name)}</th>'
+        lines.append(f"<tr>{head}{cells([*caught, alarms, unseen_text])}</tr>")
+    return "\n".join(lines)
+
+
 def page(rows, trained, facts):
     rows = [row for row in rows if row["side"] in SCORED]
     is_attack, normal = scoring.sides(rows)
@@ -198,6 +259,7 @@ def page(rows, trained, facts):
         "columns": cells([escape(name.replace(", equal", "")) for name in equal], "th"),
         "grid": caught_grid(rows, equal),
         "unseen": unseen_grid(rows, scores, facts),
+        "hybrid": hybrid_rows(rows, detectors, scores, facts),
         "rare_rows": rare_rows(rates),
         "rare_data": json.dumps(rates),
         "curves": json.dumps(curves(rows, scores, detectors["Rules"]["flags"])),

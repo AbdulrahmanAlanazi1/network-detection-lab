@@ -21,6 +21,7 @@ def test_page_shows_what_each_detector_caught():
     assert '<th scope="row">Port scan, loud</th><td class="level2">2 of 2</td>' in page
     assert '<th scope="row">Port scan, quiet</th><td class="level0">0 of 2</td>' in page
     assert "Never seen in training" in page
+    assert "Rules OR Random forest (strict)" in page
     assert 'id="rarity"' in page
     assert "docs/incident-report.md" in page
     assert page.count("<details") == 2
