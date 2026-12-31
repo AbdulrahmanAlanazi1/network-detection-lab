@@ -9,6 +9,7 @@ All accounts, passwords and products are fake.
 import argparse
 import html
 import sqlite3
+import ssl
 import tempfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -128,9 +129,13 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(200, f"<h1>Results</h1><ul>{items}</ul>")
 
 
-def make_server(address, port, database):
+def make_server(address, port, database, tls_cert=None, tls_key=None):
     server = ThreadingHTTPServer((address, port), Handler)
     server.database = database
+    if tls_cert:
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(certfile=str(tls_cert), keyfile=str(tls_key or tls_cert))
+        server.socket = context.wrap_socket(server.socket, server_side=True)
     return server
 
 
@@ -138,11 +143,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--address", required=True, help="address to listen on")
     parser.add_argument("--port", type=int, default=80)
+    parser.add_argument("--cert", help="optional PEM certificate to serve over HTTPS")
+    parser.add_argument("--key", help="optional PEM private key for --cert")
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as folder:
         database = Path(folder) / "shop.db"
         create_database(database)
-        make_server(args.address, args.port, database).serve_forever()
+        make_server(args.address, args.port, database, args.cert, args.key).serve_forever()
 
 
 if __name__ == "__main__":

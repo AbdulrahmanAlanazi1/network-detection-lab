@@ -79,3 +79,39 @@ def test_injection_cannot_change_data(tmp_path):
     app.create_database(database)
     with pytest.raises(app.sqlite3.OperationalError, match="readonly"):
         app.query(database, "DELETE FROM users")
+
+
+def test_target_supports_optional_tls(tmp_path):
+    import http.client
+    import shutil
+    import ssl
+    import subprocess
+    import threading
+
+    if not shutil.which("openssl"):
+        pytest.skip("openssl not installed")
+    cert = tmp_path / "cert.pem"
+    key = tmp_path / "key.pem"
+    subprocess.run(
+        [
+            "openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes",
+            "-keyout", str(key), "-out", str(cert), "-days", "1", "-subj", "/CN=shop.lab",
+        ],
+        check=True, capture_output=True,
+    )  # fmt: skip
+    database = tmp_path / "shop.db"
+    app.create_database(database)
+    server = app.make_server("127.0.0.1", 0, database, tls_cert=cert, tls_key=key)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        context = ssl._create_unverified_context()
+        conn = http.client.HTTPSConnection("127.0.0.1", server.server_port, context=context)
+        conn.request("GET", "/health")
+        response = conn.getresponse()
+        assert response.status == 200
+        assert response.read() == b"ok\n"
+        conn.close()
+    finally:
+        server.shutdown()
+        server.server_close()

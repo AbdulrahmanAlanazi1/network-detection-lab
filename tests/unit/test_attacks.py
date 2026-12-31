@@ -155,3 +155,16 @@ def test_sql_injection_really_reads_data(monkeypatch, live_shop, version):
     leaked = "".join(bodies)
     assert "lab-alice-pass" in leaked, f"{version} injection read no account passwords"
     assert "CREATE TABLE" in leaked, f"{version} injection read no table definitions"
+
+
+def test_quiet_dns_exfil_vary_length_avoids_fixed_eight_chars(monkeypatch):
+    seen = []
+    monkeypatch.setattr(wire, "sleep", lambda *a: None)
+    monkeypatch.setattr(wire, "dns_query", lambda ip, name: seen.append(name))
+
+    result = attacks.dns_exfil(Targets(), random.Random(7), attacks.QUIET, vary_length=True)
+    lengths = [len(name.split(".")[0]) for name in seen]
+    assert len(lengths) == 6
+    assert all(6 <= length <= 24 for length in lengths)
+    assert len(set(lengths)) > 1
+    assert result["label_length"] == lengths
