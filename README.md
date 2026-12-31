@@ -69,7 +69,8 @@ the rules and 72% to 97% for the random forest at its own limit.
   time to the first alert, and what happens when attacks are rare
 - A [full repeat](docs/reproduction.md) of the experiment, which gave nearly the
   same numbers
-- The [web report](docs/index.html): download it and open it in a browser
+- The [web report](https://abdulrahmanalanazi1.github.io/network-detection-lab/)
+  (also saved in [docs/index.html](docs/index.html) for offline viewing)
 - [ATT&CK coverage](docs/attack-coverage.md), including what is not covered
 - An [incident report](docs/incident-report.md) written from one test session
 
