@@ -1,4 +1,4 @@
-.PHONY: help demo sessions verify tune table train freeze test-sessions test-table evaluate reproduce samples images test test-unit test-rules test-lab lint clean
+.PHONY: help demo sessions verify tune table train freeze test-sessions test-table evaluate score-sample reproduce samples images test test-unit test-rules test-lab lint clean
 
 help:
 	@echo "make demo       run one short session with live Suricata and Zeek"
@@ -13,6 +13,7 @@ help:
 	@echo "make test-sessions  create the test sessions (long: 15 min each)"
 	@echo "make test-table     save the test windows and the rules' alerts in a table"
 	@echo "make evaluate   score the frozen detectors on the test sessions"
+	@echo "make score-sample   run frozen rules and models on the sample capture"
 	@echo "make reproduce  repeat the whole experiment in out/reproduce (about 3 hours)"
 	@echo "make samples    cut the rule tests' small captures from those sessions"
 	@echo "make lint       check code style"
@@ -50,6 +51,9 @@ test-table: .venv
 evaluate: .venv
 	.venv/bin/python -m evaluation.evaluate
 	.venv/bin/python -m evaluation.report
+
+score-sample: .venv
+	.venv/bin/python -m evaluation.score_pcap
 
 # Works in a copy, so the published detectors and results are never replaced.
 # Run it again to carry on after an interruption.

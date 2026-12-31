@@ -42,6 +42,7 @@ make demo        # one short session with a port scan, watched live by both sens
 |---|---|
 | `make test` | Runs every test, including the safety refusals |
 | `make evaluate` | Rebuilds every result table, chart and the web report from saved data |
+| `make score-sample` | Runs the frozen rules and models on the committed sample capture |
 | `make reproduce` | Repeats the whole experiment in a copy, in about 3 hours |
 | `make clean` | Removes everything the lab created, including recorded sessions |
 
