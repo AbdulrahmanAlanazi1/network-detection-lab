@@ -45,6 +45,9 @@ summary { cursor:pointer; font-weight:500; }
 svg { width:100%; min-width:36rem; max-width:46rem; height:auto; display:block; }
 svg text { fill:var(--soft); font-size:13px; } svg .name { fill:var(--ink); font-weight:600; }
 #read { min-height:1.6rem; font-variant-numeric:tabular-nums; }
+.slider { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin:1rem 0; }
+.slider input { width:min(22rem, 100%); accent-color:var(--blue); }
+.slider output { font-weight:600; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -90,12 +93,53 @@ limit with the answers in hand, so it is a comparison and not something anyone c
 <tr><th scope="row">Web beaconing, quiet</th><td class="level0">0 of 6</td><td class="level0">0 of 6</td><td class="level0">0 of 6</td><td class="level1">4 of 6</td></tr>
 </tbody></table></div>
 
+<h2>An attack type the model has never seen</h2>
+<p>To test whether the random forest learned what an attack looks like in general, it was trained
+again without any example of each attack type in turn. At the equal budget, it caught variations
+of attacks it knew and none of the attacks it had not seen.</p>
+<div class="scroll"><table class="grid">
+<thead><tr><th>Attack</th><th>Trained with this attack</th><th>Never seen in training</th></tr></thead>
+<tbody>
+<tr><th scope="row">Data hidden in DNS, loud</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">Data hidden in DNS, quiet</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">Hidden page discovery, loud</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">Hidden page discovery, quiet</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">Port scan, loud</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">Port scan, quiet</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">SQL injection, loud</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">SQL injection, quiet</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">SSH password guessing, loud</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">SSH password guessing, quiet</th><td class="level1">3 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">Web beaconing, loud</th><td class="level2">6 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row">Web beaconing, quiet</th><td class="level1">4 of 6</td><td class="level0">0 of 6</td></tr>
+<tr><th scope="row"><strong>All attacks</strong></th><td class="level2"><strong>67 of 72</strong></td><td class="level0"><strong>0 of 72</strong></td></tr>
+</tbody></table></div>
+
 <h2>Catching more means more false alarms</h2>
 <p>A model gives each minute a score, and a limit decides what becomes an alert. Each line shows
 every possible limit. Higher is better: fewer of the alerts are false. Further right means that
 more attack minutes are flagged. The rules have no limit to move, so they are one point.</p>
 <div class="scroll"><svg id="chart" viewBox="0 0 740 400" role="img" aria-label="Precision against recall for three models, with the rules as one point"></svg></div>
 <p id="read" class="soft" aria-live="polite">Point at the chart to read the values.</p>
+
+<h2>If attacks were rare</h2>
+<p>In this lab, about 1 in 4 scored windows is an attack. On a real network, attacks are much rarer.
+Drag the slider to see how many alerts stay real when the same detectors face rarer attacks.</p>
+<div class="slider">
+  <label for="rarity">Attack windows:</label>
+  <input id="rarity" type="range" min="0" max="5" step="1" value="4">
+  <output id="rarity-label" for="rarity">1 in 10,000</output>
+</div>
+<div class="scroll"><table class="plain">
+<thead><tr><th>Detector</th><th>Recall</th><th>Normal windows flagged</th><th>Alerts that are real</th><th>In other words</th></tr></thead>
+<tbody id="rare-body">
+<tr><th scope="row">Rules</th><td>33.2%</td><td>3.45%</td><td>0.10%</td><td>1 in 1,042</td></tr>
+<tr><th scope="row">Baseline, equal</th><td>38.9%</td><td>3.92%</td><td>0.10%</td><td>1 in 1,011</td></tr>
+<tr><th scope="row">Isolation Forest, equal</th><td>40.8%</td><td>10.36%</td><td>0.04%</td><td>1 in 2,543</td></tr>
+<tr><th scope="row">Random forest, equal</th><td>72.5%</td><td>11.30%</td><td>0.06%</td><td>1 in 1,560</td></tr>
+</tbody></table></div>
+<p class="soft">Rates marked with * saw no false alarms in the test, so they use the highest false
+alarm rate this sample cannot rule out.</p>
 
 <h2>Every attack, minute by minute</h2>
 <p class="keys"><span><i class="key" style="background:var(--all)"></i>Alert</span><span><i class="key" style="background:var(--missed)"></i>Attack running, no alert</span></p>
@@ -118,6 +162,10 @@ traffic are marked.</p>
 <ul>
 <li><a href="https://github.com/AbdulrahmanAlanazi1/network-detection-lab/blob/main/docs/results/README.md">All results, with intervals</a></li>
 <li><a href="https://github.com/AbdulrahmanAlanazi1/network-detection-lab/blob/main/docs/failures.md">Where each detector failed, with the log lines</a></li>
+<li><a href="https://github.com/AbdulrahmanAlanazi1/network-detection-lab/blob/main/docs/incident-report.md">Incident report written from one test session</a></li>
+<li><a href="https://github.com/AbdulrahmanAlanazi1/network-detection-lab/blob/main/docs/attack-coverage.md">MITRE ATT&amp;CK coverage and gaps</a></li>
+<li><a href="https://github.com/AbdulrahmanAlanazi1/network-detection-lab/blob/main/docs/pitfalls.md">Ten pitfalls in security machine learning and how they were handled</a></li>
+<li><a href="https://github.com/AbdulrahmanAlanazi1/network-detection-lab/blob/main/docs/reproduction.md">Full repeat of the experiment</a></li>
 <li><a href="https://github.com/AbdulrahmanAlanazi1/network-detection-lab">The code, the rules and how to run the lab</a></li>
 </ul>
 </main>
@@ -131,7 +179,7 @@ function add(tag, attributes, words) {
   const item = document.createElementNS("http://www.w3.org/2000/svg", tag);
   for (const [key, value] of Object.entries(attributes)) item.setAttribute(key, value);
   if (words) item.textContent = words;
-  svg.append(item);
+  svg.appendChild(item);
   return item;
 }
 const percent = v => Math.round(v * 100) + "%";
@@ -168,6 +216,41 @@ svg.addEventListener("pointermove", event => {
   read.textContent = `With ${percent(recall)} of attack minutes flagged, alerts that are real: ${parts.join(", ")}.`;
 });
 svg.addEventListener("pointerleave", () => guide.setAttribute("visibility", "hidden"));
+
+const rareRates = [{"name": "Rules", "recall": 0.33175355450236965, "false": 0.03453689167974882, "capped": false}, {"name": "Baseline, equal", "recall": 0.3886255924170616, "false": 0.03924646781789639, "capped": false}, {"name": "Isolation Forest, equal", "recall": 0.4075829383886256, "false": 0.10361067503924647, "capped": false}, {"name": "Random forest, equal", "recall": 0.7251184834123223, "false": 0.1130298273155416, "capped": false}];
+const steps = [4, 10, 100, 1000, 10000, 100000];
+const slider = document.getElementById("rarity");
+const rarityLabel = document.getElementById("rarity-label");
+const rareBody = document.getElementById("rare-body");
+function updateRare() {
+  const oneIn = steps[Number(slider.value)];
+  const base = 1 / oneIn;
+  rarityLabel.textContent = `1 in ${oneIn.toLocaleString("en-US")}`;
+  rareBody.replaceChildren();
+  for (const item of rareRates) {
+    const real = item.recall * base;
+    const wrong = item.false * (1 - base);
+    const share = real + wrong > 0 ? real / (real + wrong) : 0;
+    const words = share > 0 ? `1 in ${Math.round(1 / share).toLocaleString("en-US")}` : "none";
+    const row = document.createElement("tr");
+    const head = document.createElement("th");
+    head.scope = "row";
+    head.textContent = item.name;
+    row.appendChild(head);
+    for (const text of [
+      `${(item.recall * 100).toFixed(1)}%`,
+      `${(item.false * 100).toFixed(2)}%${item.capped ? "*" : ""}`,
+      `${(share * 100).toFixed(2)}%`,
+      words,
+    ]) {
+      const cell = document.createElement("td");
+      cell.textContent = text;
+      row.appendChild(cell);
+    }
+    rareBody.appendChild(row);
+  }
+}
+slider.addEventListener("input", updateRare);
 </script>
 </body>
 </html>

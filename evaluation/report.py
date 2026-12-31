@@ -19,11 +19,12 @@ from evaluation.evaluate import MODELS, all_detectors
 from evaluation.table import TABLES, load
 from evaluation.windows import SCORED
 from lab.stack import ROOT
-from ml.train import attack_kinds, load_frozen, matrix
+from ml.train import attack_kinds, load_frozen, matrix, never_seen
 
 PAGE = ROOT / "docs" / "index.html"
 TEMPLATE = Path(__file__).with_name("report.html")
 CODE = "https://github.com/AbdulrahmanAlanazi1/network-detection-lab"
+RARE_DEFAULT = 1 / 10_000
 NAMES = {
     "port-scan": "Port scan",
     "ssh-guess": "SSH password guessing",
@@ -62,6 +63,62 @@ def caught_grid(rows, detectors):
             level = 0 if not hit else 2 if hit / whole > 0.75 else 1
             line += f'<td class="level{level}">{hit} of {whole}</td>'
         lines.append(f"<tr>{line}</tr>")
+    return "\n".join(lines)
+
+
+def unseen_grid(rows, scores, facts):
+    """Random forest on each attack when trained with it vs. without it."""
+    lines = []
+    totals = [[0, 0], [0, 0]]
+    for activity, version in attack_kinds(rows):
+        line = f'<th scope="row">{escape(NAMES.get(activity, activity))}, {version}</th>'
+        for slot, name in enumerate(("Random forest", never_seen(activity))):
+            flags = scores[name] > facts["thresholds"][name]["equal"]
+            found = scoring.episodes(rows, {"flags": flags, "immediate": False})
+            hit, whole = scoring.tally(found, activity=activity, version=version)
+            totals[slot][0] += hit
+            totals[slot][1] += whole
+            level = 0 if not hit else 2 if hit / whole > 0.75 else 1
+            line += f'<td class="level{level}">{hit} of {whole}</td>'
+        lines.append(f"<tr>{line}</tr>")
+    summary = '<th scope="row"><strong>All attacks</strong></th>'
+    for hit, whole in totals:
+        level = 0 if not hit else 2 if whole and hit / whole > 0.75 else 1
+        summary += f'<td class="level{level}"><strong>{hit} of {whole}</strong></td>'
+    lines.append(f"<tr>{summary}</tr>")
+    return "\n".join(lines)
+
+
+def rare_rates(rows, detectors):
+    """Per-detector recall and false alarm rate for the base-rate slider."""
+    is_attack, normal = scoring.sides(rows)
+    items = []
+    for name, detector in detectors.items():
+        hit = float((detector["flags"] & is_attack).sum() / is_attack.sum())
+        false = float((detector["flags"] & normal).sum() / normal.sum())
+        capped = false == 0
+        if capped:
+            false = float(scoring.highest_rate_not_ruled_out(int(normal.sum())))
+        items.append({"name": name, "recall": hit, "false": false, "capped": capped})
+    return items
+
+
+def rare_rows(rates, base_rate=RARE_DEFAULT):
+    lines = []
+    for item in rates:
+        share = scoring.true_alert_share(item["recall"], item["false"], base_rate)
+        words = f"1 in {1 / share:,.0f}" if share else "none"
+        star = "*" if item["capped"] else ""
+        head = f'<th scope="row">{escape(item["name"])}</th>'
+        body = cells(
+            [
+                f"{item['recall'] * 100:.1f}%",
+                f"{item['false'] * 100:.2f}%{star}",
+                f"{share * 100:.2f}%",
+                words,
+            ]
+        )
+        lines.append(f"<tr>{head}{body}</tr>")
     return "\n".join(lines)
 
 
@@ -130,6 +187,7 @@ def page(rows, trained, facts):
             "immediate": False,
         }
     }
+    rates = rare_rates(rows, equal)
     kinds = {row["session"]: row["session_kind"] for row in rows}
     values = {
         "sessions": len(kinds),
@@ -139,6 +197,9 @@ def page(rows, trained, facts):
         "headline": headline(rows, equal, matched),
         "columns": cells([escape(name.replace(", equal", "")) for name in equal], "th"),
         "grid": caught_grid(rows, equal),
+        "unseen": unseen_grid(rows, scores, facts),
+        "rare_rows": rare_rows(rates),
+        "rare_data": json.dumps(rates),
         "curves": json.dumps(curves(rows, scores, detectors["Rules"]["flags"])),
         "timeline": timeline(rows, detectors),
         "code": CODE,
