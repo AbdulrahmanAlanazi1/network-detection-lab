@@ -117,9 +117,7 @@ def results(rows, detectors_trained, facts, folder, title):
     names, counts, caught = caught_table(rows, detectors)
     first = 1 + len(MODELS)  # the rules and the equal budget
     headers = [name.replace(", ", ",\n") for name in detectors]
-    charts.caught_grid(
-        names, headers[:first], [line[:first] for line in counts], folder / "caught.svg"
-    )
+    charts.caught_grid(names, headers[:first], [line[:first] for line in counts], folder)
 
     curves, precisions = {}, []
     for name in MODELS:
@@ -216,7 +214,10 @@ not show which detector is better.
 
 An attack counts as caught when at least one of its windows is flagged.
 
-![Attacks caught by each detector at the equal budget](caught.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="caught-dark.svg">
+  <img src="caught.svg" alt="Attacks caught by each detector at the equal budget">
+</picture>
 
 {markdown(["Attack", *column], caught)}
 

@@ -21,7 +21,10 @@ not show which detector is better.
 
 An attack counts as caught when at least one of its windows is flagged.
 
-![Attacks caught by each detector at the equal budget](caught.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="caught-dark.svg">
+  <img src="caught.svg" alt="Attacks caught by each detector at the equal budget">
+</picture>
 
 | Attack | Rules | Baseline, equal | Isolation Forest, equal | Random forest, equal | Baseline, strict | Isolation Forest, strict | Random forest, strict |
 | --- | --- | --- | --- | --- | --- | --- | --- |

@@ -6,22 +6,17 @@ matplotlib.use("svg")
 import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap
 
-INK, SOFT_INK, GRID, SURFACE = "#191919", "#666666", "#e6e6e6", "#ffffff"
-# Checked to stay apart for readers with colour blindness.
-COLOURS = {"Baseline": "#257de0", "Isolation Forest": "#f47230", "Random forest": "#00b894"}
-BLUES = LinearSegmentedColormap.from_list("blues", ["#f3f7fd", "#8db9ef", "#257de0"])
+FONTS = "'Segoe UI', Helvetica, Arial, 'DejaVu Sans'"
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans", "font.size": 10, "text.color": INK,
-    "axes.labelcolor": SOFT_INK, "xtick.color": SOFT_INK, "ytick.color": SOFT_INK,
-    "figure.facecolor": SURFACE, "axes.facecolor": SURFACE,
+    "font.family": "DejaVu Sans", "font.size": 10,
     "svg.hashsalt": "network-detection-lab",  # the same data gives the same file
 })  # fmt: skip
 
 
-def save(figure, path):
-    figure.savefig(path, bbox_inches="tight", metadata={"Date": None})
-    plt.close(figure)
+def use_page_fonts(path):
+    text = path.read_text()
+    path.write_text(text.replace("'DejaVu Sans'", FONTS))
 
 
 def precision_recall(curves, rules, folder):
@@ -36,9 +31,7 @@ def precision_recall(curves, rules, folder):
         # The text stays text, so the page's own font is used and it stays sharp.
         with plt.rc_context({"svg.fonttype": "none", "font.size": 10.5}):
             draw_panels(curves, rules, folder / name, ink, soft)
-        text = (folder / name).read_text()
-        fonts = "'Segoe UI', Helvetica, Arial, 'DejaVu Sans'"
-        (folder / name).write_text(text.replace("'DejaVu Sans'", fonts))
+        use_page_fonts(folder / name)
 
 
 def draw_panels(curves, rules, path, ink, soft):
@@ -62,22 +55,38 @@ def draw_panels(curves, rules, path, ink, soft):
     plt.close(figure)
 
 
-def caught_grid(attacks, detectors, counts, path):
-    """counts[row][column] is (caught, all). Darker means a larger share was caught."""
+def caught_grid(attacks, detectors, counts, folder):
+    """Draw the caught grid once for light pages and once for dark ones.
+
+    counts[row][column] is (caught, all). Stronger fill means a larger share was caught.
+    """
+    themes = (
+        ("caught.svg", "#1f2328", "#ffffff", "#ffffff", ["#f1f3f6", "#a9cbf5", "#1f6fca"]),
+        ("caught-dark.svg", "#e6edf3", "#0c1118", "#0d1117", ["#20262e", "#2b4f7c", "#4a95ee"]),
+    )
+    for name, ink, strong_ink, edge, stops in themes:
+        with plt.rc_context({"svg.fonttype": "none", "font.size": 10}):
+            draw_grid(attacks, detectors, counts, folder / name, ink, strong_ink, edge, stops)
+        use_page_fonts(folder / name)
+
+
+def draw_grid(attacks, detectors, counts, path, ink, strong_ink, edge, stops):
     shares = [[hit / whole if whole else 0 for hit, whole in line] for line in counts]
+    cmap = LinearSegmentedColormap.from_list("caught", stops)
     figure, axes = plt.subplots(figsize=(1.35 * len(detectors) + 2, 0.42 * len(attacks) + 1.2))
-    axes.pcolormesh(shares, cmap=BLUES, vmin=0, vmax=1, edgecolors=SURFACE, linewidth=2)
+    axes.pcolormesh(shares, cmap=cmap, vmin=0, vmax=1, edgecolors=edge, linewidth=2)
     for y, line in enumerate(counts):
         for x, (hit, whole) in enumerate(line):
             strong = shares[y][x] > 0.75
             axes.text(
-                x + 0.5, y + 0.5, f"{hit} of {whole}", ha="center", va="center", fontsize=9,
-                color=SURFACE if strong else INK, fontweight="bold" if strong else "normal",
+                x + 0.5, y + 0.5, f"{hit} of {whole}", ha="center", va="center", fontsize=9.5,
+                color=strong_ink if strong else ink, fontweight="bold" if strong else "normal",
             )  # fmt: skip
-    axes.set_xticks([x + 0.5 for x in range(len(detectors))], detectors, color=INK)
-    axes.set_yticks([y + 0.5 for y in range(len(attacks))], attacks, color=INK)
+    axes.set_xticks([x + 0.5 for x in range(len(detectors))], detectors, color=ink)
+    axes.set_yticks([y + 0.5 for y in range(len(attacks))], attacks, color=ink)
     axes.xaxis.tick_top()
     axes.invert_yaxis()
     axes.tick_params(length=0)
     axes.spines[:].set_visible(False)
-    save(figure, path)
+    figure.savefig(path, bbox_inches="tight", transparent=True, metadata={"Date": None})
+    plt.close(figure)

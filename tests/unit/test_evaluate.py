@@ -57,5 +57,11 @@ def test_same_data_gives_the_same_files(tmp_path):
     first, second = tmp_path / "a", tmp_path / "b"
     assert run(first) == run(second)
     names = sorted(path.name for path in first.iterdir())
-    assert names == ["README.md", "caught.svg", "precision-recall-dark.svg", "precision-recall.svg"]
+    assert names == [
+        "README.md",
+        "caught-dark.svg",
+        "caught.svg",
+        "precision-recall-dark.svg",
+        "precision-recall.svg",
+    ]
     assert all((first / n).read_bytes() == (second / n).read_bytes() for n in names)
