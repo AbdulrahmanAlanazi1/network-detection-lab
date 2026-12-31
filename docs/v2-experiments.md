@@ -55,3 +55,20 @@ reproduce [docs/results/v2-hybrids-and-models.md](results/v2-hybrids-and-models.
   Common Schema (ECS 8.11.0) alerts tagged with MITRE ATT&CK technique IDs.
 - **Sigma rule equivalents:** [docs/detections/sigma/](detections/sigma/)
   provides six SIEM-portable Sigma rules matching the lab's six attack types.
+
+## 4. External public dataset test (Stratosphere Lab / CTU-13)
+
+[evaluation/external_eval.py](../evaluation/external_eval.py) evaluates the
+frozen v1.0 rules and models with zero retraining on three public captures from
+Czech Technical University's Stratosphere Lab (`CTU-Normal-28` Alexa Top 1,000
+browsing, CTU-13 Scenario 1 Neris botnet, and CTU-13 Scenario 5 Virut botnet).
+Full numbers are in [docs/results/external-ctu13.md](results/external-ctu13.md):
+
+- **Rules:** flagged **0.5%** (8 of 1,459) of real normal browsing windows
+  while alerting on real port scanning in both Neris (42 alerts) and Virut
+  (6 alerts).
+- **Lab-trained ML models:** overshot their budgets sharply on real browsing
+  (**11.4%** equal / **3.6%** strict for Random Forest, **12.4%** / **3.7%**
+  for Isolation Forest, **13.6%** / **8.4%** for Baseline) and flagged normal
+  browsing at a higher rate than either real botnet capture, confirming severe
+  cross-network domain shift.

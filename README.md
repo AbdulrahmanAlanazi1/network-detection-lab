@@ -77,6 +77,9 @@ the rules and 72% to 97% for the random forest at its own limit.
 - [v2.0 follow-up study and extensions](docs/v2-experiments.md) (hybrid Rules +
   ML detectors, calibrated models, SSH `auth_success`, Sigma rules, and ECS
   export, keeping v1.0 frozen)
+- [External public dataset test (Stratosphere Lab / CTU-13)](docs/results/external-ctu13.md):
+  frozen v1.0 rules had 0.5% false alarms on real browsing while lab-trained
+  ML models flagged normal browsing (3.6% to 13.6%) more often than real malware
 
 ## How it was measured
 

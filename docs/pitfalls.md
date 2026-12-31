@@ -13,5 +13,5 @@ are not avoided, and three are avoided only in part.
 | 6. Inappropriate baseline | Yes | The models are compared with a simple statistical baseline and with rules that use no learning. |
 | 7. Inappropriate measures | Yes | The results give precision, recall, false alarms per hour and attacks caught, with intervals. Accuracy is not used. |
 | 8. Base rate fallacy | Yes | The results work out how many alerts would be real if 1 window in 10,000 were an attack. |
-| 9. Lab-only evaluation | **No** | Nothing was tested on a real network, or on public data. |
+| 9. Lab-only evaluation | In part | The frozen v1.0 detectors were also tested with no retraining on three public Stratosphere Lab captures (`CTU-Normal-28` and CTU-13 Neris and Virut; see [external-ctu13.md](results/external-ctu13.md)), where lab-trained ML models flagged normal web browsing more often than real malware. Nothing was tested on a live enterprise network. |
 | 10. Inappropriate threat model | In part | Every attack has a quiet version, and each [detection page](detections/README.md) says how an attacker could avoid the rule. No attacker who studies the models, or poisons their training data, was tested. |
