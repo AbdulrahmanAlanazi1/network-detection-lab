@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+title: network-detection-lab
+message: If you use this lab, its rules, or its results in your work, please cite it using the metadata below.
+type: software
+authors:
+  - given-names: Abdulrahman
+    family-names: Alanazi
+repository-code: https://github.com/AbdulrahmanAlanazi1/network-detection-lab
+url: https://abdulrahmanalanazi1.github.io/network-detection-lab/
+license: MIT
+keywords:
+  - network-security
+  - intrusion-detection
+  - suricata
+  - zeek
+  - machine-learning
+  - detection-engineering
+  - mitre-attack
