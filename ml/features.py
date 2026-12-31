@@ -128,6 +128,23 @@ def describe(minute, trailing):
     }
 
 
+V2_SSH_FEATURES = [
+    "ssh_unauth_5m",
+    "ssh_auth_success_share_5m",
+]
+
+
+def describe_ssh_auth(trailing):
+    """Experimental v2 features using Zeek's ssh.log auth_success estimate."""
+    ssh = [r for r in trailing if r.get("log") == "ssh"]
+    succeeded = sum(r.get("auth_success") is True for r in ssh)
+    unauth = len(ssh) - succeeded
+    return {
+        "ssh_unauth_5m": unauth,
+        "ssh_auth_success_share_5m": share(succeeded, len(ssh)),
+    }
+
+
 def feature_rows(records):
     """Return {(pair, window number): {feature: value}} for one session."""
     start = session_start(records)
