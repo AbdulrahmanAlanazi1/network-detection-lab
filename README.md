@@ -80,6 +80,11 @@ the rules and 72% to 97% for the random forest at its own limit.
 
 ## How it was measured
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/timeline-dark.svg">
+  <img src="docs/timeline.svg" alt="Timeline: 20 development sessions are recorded and used to tune rules and train models, then everything is frozen under tag detectors-frozen before 24 new test sessions are recorded and scored once.">
+</picture>
+
 1. The rules and models were tuned on 20 development sessions only, with whole
    sessions kept together.
 2. The rules, models and limits were then frozen and pushed, before any test

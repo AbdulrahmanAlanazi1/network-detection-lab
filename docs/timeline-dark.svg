@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 190" role="img" aria-labelledby="t">
+  <title id="t">Experiment timeline showing detectors frozen before the test sessions were recorded</title>
+  <style>
+    rect, path, line { fill: none; stroke: #e6edf3; stroke-width: 1.3; }
+    text { font: 13px "Segoe UI", Helvetica, Arial, sans-serif; fill: #9da7b3; text-anchor: middle; }
+    .n { font-size: 15px; font-weight: 600; fill: #e6edf3; }
+    .tag { font-size: 13px; font-weight: 600; fill: #e6edf3; }
+    .rule { stroke-dasharray: 5 4; stroke-width: 1.6; }
+  </style>
+  <marker id="a" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+    <path d="M0 0L9 4L0 8z" style="fill: #e6edf3; stroke: none"/>
+  </marker>
+
+  <rect x="14" y="54" width="166" height="76"/>
+  <text class="n" x="97" y="81">1. Record dev</text>
+  <text x="97" y="100">20 sessions</text>
+  <text x="97" y="117">15 min each</text>
+
+  <path d="M180 92H214" marker-end="url(#a)"/>
+
+  <rect x="216" y="54" width="176" height="76"/>
+  <text class="n" x="304" y="81">2. Tune and train</text>
+  <text x="304" y="100">rules, models and</text>
+  <text x="304" y="117">thresholds on dev</text>
+
+  <path d="M392 92H468" marker-end="url(#a)"/>
+
+  <line class="rule" x1="430" y1="24" x2="430" y2="162"/>
+  <text class="tag" x="430" y="16">Freeze and push</text>
+  <text x="430" y="178">tag: detectors-frozen</text>
+
+  <rect x="470" y="54" width="176" height="76"/>
+  <text class="n" x="558" y="81">3. Record test</text>
+  <text x="558" y="100">24 new sessions</text>
+  <text x="558" y="117">12 attack, 12 normal</text>
+
+  <path d="M646 92H680" marker-end="url(#a)"/>
+
+  <rect x="682" y="54" width="164" height="76"/>
+  <text class="n" x="764" y="81">4. Score once</text>
+  <text x="764" y="100">same packets, same</text>
+  <text x="764" y="117">scoring, no tuning</text>
+</svg>
