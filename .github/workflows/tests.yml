@@ -22,6 +22,7 @@ jobs:
           python-version: "3.12"
       - run: make lint
       - run: make test-unit
+      - run: make evaluate && git diff --exit-code docs/
 
   # Needs only the two sensor images, so it does not build the lab.
   rule-tests:
